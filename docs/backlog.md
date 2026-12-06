@@ -4,6 +4,8 @@
 
 Code health items (simplicity, duplication, maintainability, dev loop) from `vflow:optimize` reviews; UX items live in [improvements](improvements.md). A fix closes its item in one commit naming its `B<n>`, and removes it here. Line counts are reviewer estimates.
 
+Next free ID: **B58** (IDs are never reused; `npm run check:docs` checks it against the file's history).
+
 Impact: **high** (a use case or a common need is blocked or worked around) · **medium** · **low**. Effort: **S** (core or one token) · **M** (every adapter) · **L** (a new structure). Pick high impact, low effort first.
 
 ## Open

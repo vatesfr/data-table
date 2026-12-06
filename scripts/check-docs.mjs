@@ -2,7 +2,8 @@
 // Fails if a code span in docs/*.md, CLAUDE.md or a skill names an identifier that appears nowhere in the
 // repo's code — catches docs left stale by a rename/removal. Those docs and the READMEs are also checked
 // for relative links to missing files or headings, `npm run` scripts that don't exist and `scripts/`
-// paths that don't. Intentional mentions of things that don't exist (removed APIs, rejected
+// paths that don't. Backlog IDs must be unique and below "Next free ID", open B items tagged, and every
+// showcase `Limit: B<n>` must name an open item. Intentional mentions of things that don't exist (removed APIs, rejected
 // alternatives, external names) go in a `<!-- check-docs-ignore: name1 name2 -->` comment in that doc.
 import { execFileSync } from 'node:child_process'
 import { existsSync, globSync, readFileSync, readdirSync, statSync } from 'node:fs'
@@ -92,6 +93,41 @@ export function codeNames(corpus) {
 }
 
 // Tracked and untracked non-ignored paths under `cwd`, minus tracked ones deleted but not staged.
+const itemIds = (text, prefix) =>
+  [...text.matchAll(new RegExp(`^[-+ ]?- \\*\\*${prefix}(\\d+)\\b`, 'gm'))].map((m) => Number(m[1]))
+
+// `history` is the doc's `git log -p`: a removed item's ID must not come back either.
+export function backlogIdProblems(text, prefix, history = '') {
+  const ids = itemIds(text, prefix)
+  const problems = []
+  const dups = [...new Set(ids.filter((n, i) => ids.indexOf(n) !== i))]
+  if (dups.length) problems.push(`duplicate IDs: ${dups.map((n) => prefix + n).join(', ')}`)
+  const next = text.match(new RegExp(`Next free ID: \\*\\*${prefix}(\\d+)\\*\\*`))
+  const used = Math.max(0, ...ids, ...itemIds(history, prefix))
+  if (!next) problems.push(`no "Next free ID: **${prefix}<n>**" line`)
+  else if (Number(next[1]) <= used)
+    problems.push(
+      `next free ID is ${prefix}${next[1]} but ${prefix}${used} was used: set it to ${prefix}${used + 1}`,
+    )
+  return problems
+}
+
+const openPart = (backlog) => backlog.split(/^## Declined/m)[0]
+
+export function staleLimits(sources, backlog) {
+  const open = new Set(itemIds(openPart(backlog), 'B'))
+  return Object.entries(sources).flatMap(([path, src]) =>
+    [...src.matchAll(/Limit: B(\d+)/g)]
+      .filter((m) => !open.has(Number(m[1])))
+      .map((m) => `${path}: Limit: B${m[1]} names no open backlog item`),
+  )
+}
+
+export const untaggedItems = (backlog) =>
+  [
+    ...openPart(backlog).matchAll(/^- \*\*(B\d+)(?!\d)(?! · (?:high|medium|low) · [SML]\*\*)/gm),
+  ].map((m) => m[1])
+
 export const repoFiles = (cwd = '.') =>
   execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], {
     cwd,
@@ -150,6 +186,21 @@ if (import.meta.main) {
         }
       }
       if (missing.size) problems.unshift(`not found in code: ${[...missing].join(', ')}`)
+    }
+    const prefix = { 'docs/improvements.md': 'U', 'docs/backlog.md': 'B' }[doc]
+    if (prefix) {
+      const history = execFileSync('git', ['log', '-p', '--format=', '--', doc], {
+        encoding: 'utf8',
+      })
+      problems.push(...backlogIdProblems(text, prefix, history))
+    }
+    if (prefix === 'B') {
+      const untagged = untaggedItems(text)
+      if (untagged.length) problems.push(`no impact · effort tag: ${untagged.join(', ')}`)
+      const showcase = tracked.filter((p) => p.startsWith('demo/showcase/') && CODE_EXT.test(p))
+      problems.push(
+        ...staleLimits(Object.fromEntries(showcase.map((p) => [p, readFileSync(p, 'utf8')])), text),
+      )
     }
     if (problems.length) {
       failed = true
