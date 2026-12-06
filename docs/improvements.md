@@ -4,7 +4,7 @@
 
 UX backlog from `ux-review` runs against [use cases](use-cases.md) and [UI guidelines](ui-guidelines.md). Each item names the use cases it slows down and, when not all three, the adapters; `ux-fix` fixes one per commit and removes it once shipped. IDs are never reused.
 
-Next free ID: **U48** (IDs are never reused, including ones dropped before committing).
+Next free ID: **U49** (IDs are never reused, including ones dropped before committing).
 
 Severity: **blocker** (goal unreachable) · **major** (reached with confusion or a workaround) · **minor** (friction) · **polish**.
 
@@ -12,6 +12,7 @@ Seeded 2026-10-04 from issues reported by a consumer app, each reproduced on the
 
 - [Active bar](#active-bar)
 - [Grouping](#grouping)
+- [Selection](#selection)
 - [Table body](#table-body)
 - [Toolbar](#toolbar)
 
@@ -23,6 +24,10 @@ Seeded 2026-10-04 from issues reported by a consumer app, each reproduced on the
 ## Grouping
 
 - **U47 · minor · UC02, UC07** — scrolled sideways on a phone, a group's aggregate row turns into an empty band while its figures' columns are off-screen (showcase ledger: blank while Montant is off-screen), and the empty-table message (one `colspan` cell) scrolls away. The group label stays in view since U41. Seen in Solid.
+
+## Selection
+
+- **U48 · major · UC03** — a filter can hide selected rows, and nothing shows them: before a bulk action the user can't review what it will hit (`selection.all` keeps hidden rows, `selection.rows` drops them). Add a "selected only" state next to the filters, set by an action the app calls from its own "N selected" bar (no built-in toolbar button), shown as a chip in the active bar and cleared by "Clear filters"/`clearAll`. Rows unticked while it's on stay listed until it's turned off, so reviewing doesn't make rows vanish. Not part of `TableViewState`, since selection isn't persisted. All adapters.
 
 ## Table body
 
