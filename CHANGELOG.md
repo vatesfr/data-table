@@ -37,6 +37,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
+- **The group count covers every page**: "· N groups" beside the row count counted only the current page's groups, so 4 pools paged 1 at a time read "1 group". It now counts all groups, like the row count.
 - **Month names follow the table's language**: `datePartGroup`/`formatDatePart` group headers and the date filter's months were named in the browser's language, so a French table in an English browser read "May 2024". They now use the table's `formatDate` label; a column's `groupFormat` receives the labels as its second argument to do the same.
 - **"All" match mode no longer empties a single-value column's filter**: with `multiMode: 'and'` (or a saved "all" mode) on a column holding one value per row, including two values showed no rows, and its chip read "A & B". Such a column now always matches any of its included values.
 - **A plain column's filter checklist shows "only these values"**: an include filter on a single-value column, set by `initialViewState`, `setViewState` or `filter.setValues`, narrowed the rows while the checklist showed every value ticked. The checklist now ticks only the included values and edits that filter, so an app's own "show only" control can write `filter.setValues(key, values, true)` instead of excluding every other value; values that arrive later stay hidden. Once no value is included, the checklist is back to all ticked.

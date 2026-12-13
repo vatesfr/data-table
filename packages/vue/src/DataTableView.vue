@@ -45,6 +45,7 @@ import {
   exclusionValueKeys,
   exclusionValues,
   injectStyles,
+  countGroups,
 } from '@vates/data-table-core/internal'
 import { type SortEntry } from '@vates/data-table-core'
 import type { ColumnDef, DataTableViewProps } from './types'
@@ -176,9 +177,7 @@ function groupCollapsed(key: string): boolean {
   return isGroupCollapsed(collapsedGroups.value, key, defaultGroupsCollapsed.value)
 }
 
-// Distinct group count on this page — not `groupedData.length`, since a group split across a
-// page boundary contributes a second ("continued") chunk that shouldn't be double-counted.
-const pageGroupCount = computed(() => new Set(groupedData.value.map((g) => g.key)).size)
+const groupCount = computed(() => countGroups(visibleItems.value))
 
 // Read once on purpose: the starting size, kept among the choices (U27)
 const initialPageSize = pageSize.value
@@ -1698,7 +1697,7 @@ async function onFilterDropdownKeydown(event: KeyboardEvent): Promise<void> {
       </template>
       <span class="dt-stats">
         {{ L.rowCount(processedData.length, data.length) }}
-        <template v-if="groupBy.length > 0">{{ L.groupCount(pageGroupCount) }}</template>
+        <template v-if="groupBy.length > 0">{{ L.groupCount(groupCount) }}</template>
       </span>
     </div>
 

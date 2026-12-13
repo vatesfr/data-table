@@ -11,6 +11,7 @@ import {
   groupData,
   sortWithinGroups,
   getVisibleRows,
+  countGroups,
   paginateVisibleGroups,
   paginateVisibleItems,
   planRowNav,
@@ -1518,6 +1519,19 @@ describe('logRangeGroup', () => {
 })
 
 // ─── getVisibleRows ──────────────────────────────────────────────────────────
+
+describe('countGroups', () => {
+  it('counts every group header, collapsed or not, but no rows', () => {
+    expect(
+      countGroups([
+        { kind: 'group', key: 'a' },
+        { kind: 'row', row: {}, groupKey: 'a' },
+        { kind: 'group', key: 'b' },
+        { kind: 'group', key: 'c' },
+      ]),
+    ).toBe(3)
+  })
+})
 
 describe('getVisibleRows', () => {
   it('flattens an ungrouped result (single null-key group) as-is, with no group header items', () => {

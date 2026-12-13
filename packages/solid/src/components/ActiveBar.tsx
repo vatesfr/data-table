@@ -10,6 +10,7 @@ import {
   filterMatchMode,
   chipSeparator,
   chipRemovalFocusTarget,
+  countGroups,
 } from '@vates/data-table-core/internal'
 import type { TableState } from '../createTableState'
 import type { ColumnDef } from '../types'
@@ -48,7 +49,7 @@ function focusChipNeighbor(e: MouseEvent & { currentTarget: HTMLElement }): void
 export function ActiveBar<TRow extends object>(props: ActiveBarProps<TRow>) {
   const { table } = props
 
-  const pageGroupCount = createMemo(() => new Set(table.groupedData().map((g) => g.key)).size)
+  const groupCount = createMemo(() => countGroups(table.visibleItems()))
   const exclusionKeys = createMemo(() =>
     exclusionValueKeys(table.data(), props.columns, table.filter.include(), table.filter.exclude()),
   )
@@ -215,7 +216,7 @@ export function ActiveBar<TRow extends object>(props: ActiveBarProps<TRow>) {
       </Show>
       <span class="dt-stats">
         {table.labels().rowCount(table.processedData().length, props.totalRows)}
-        {table.group.by().length > 0 ? table.labels().groupCount(pageGroupCount()) : ''}
+        {table.group.by().length > 0 ? table.labels().groupCount(groupCount()) : ''}
       </span>
     </div>
   )

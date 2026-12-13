@@ -54,6 +54,7 @@ import {
   FILTER_NARROW_QUERY,
   injectStyles,
   type VisibleItem,
+  countGroups,
 } from '@vates/data-table-core/internal'
 import type { SortEntry } from '@vates/data-table-core'
 import { Dropdown } from './components/Dropdown'
@@ -1479,7 +1480,7 @@ export function DataTableView<TRow extends object>({
             ))}
         <span className="dt-stats">
           {L.rowCount(processedData.length, data.length)}
-          {groupBy.length > 0 && L.groupCount(new Set(groupedData.map((g) => g.key)).size)}
+          {groupBy.length > 0 && L.groupCount(countGroups(visibleItems))}
         </span>
       </div>
 

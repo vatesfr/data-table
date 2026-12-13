@@ -690,6 +690,13 @@ export function logRangeGroup(
 export type VisibleItem<TRow> =
   { kind: 'group'; key: string } | { kind: 'row'; row: TRow; groupKey?: string | null }
 
+/** Groups over every page (one header each in `visibleItems`), for the stats beside the row count. */
+export function countGroups<TRow>(visibleItems: VisibleItem<TRow>[]): number {
+  let n = 0
+  for (const item of visibleItems) if (item.kind === 'group') n++
+  return n
+}
+
 /**
  * Flattens `groupData`'s result into rendered display order: every group header (collapsed ones
  * too), then its rows unless collapsed — the keyboard-nav order. Called on the full data so

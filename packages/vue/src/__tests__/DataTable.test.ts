@@ -4568,6 +4568,18 @@ describe('DataTable — filter dropdown on a narrow screen (U16)', () => {
   })
 })
 
+describe('DataTable — group count (U42)', () => {
+  it('counts the groups on every page, like the row count beside it', () => {
+    const rows = ['Eng', 'HR', 'Ops', 'Sales'].map((name, id) => ({ id, name, score: id }))
+    const cols: ColumnDef<Row>[] = [{ key: 'name', label: 'Name', groupable: true }]
+    const wrapper = mount(DataTable, {
+      props: { data: rows, columns: cols, initialViewState: { groupBy: ['name'], pageSize: 2 } },
+    })
+    expect(wrapper.findAll('.dt-group-row')).toHaveLength(2)
+    expect(wrapper.find('.dt-stats').text()).toContain('· 4 groups')
+  })
+})
+
 describe('DataTable — exclusion chip wording (U18)', () => {
   interface DeptRow {
     id: number
