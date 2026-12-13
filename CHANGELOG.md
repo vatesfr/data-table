@@ -7,6 +7,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.22.0] - 2026-12-13
+
 ### Added
 
 - **Review selected rows a search or filter hides**: `table.filter.setSelectedOnly(true)` (vanilla `setSelectedOnly`, `isSelectedOnly`, `onSelectedOnlyChange`) lists only the selected rows, for an app's "N selected" bar to call before a bulk action. Rows unticked meanwhile stay listed; a "Selected only" chip's × (named "Show all rows") lists every row again, as does any search, filter or view change and Clear all; search and filters are kept for when it ends. While it's on, `selection.rows` (and vanilla's `onSelectionChange`) includes the selected rows the filters hid, and vanilla's `getProcessedData()` returns the listed rows. Needs the state hook and `DataTableView`.
@@ -506,7 +508,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Grouped columns automatically hide from the table header and reappear when grouping is cleared
 - View persistence and sharing: `getViewState`/`setViewState` snapshot sort/filter/group/page/search state; `usePersistedView`/`persistViewToLocalStorage` and `useUrlView`/`syncViewToUrl` helpers for localStorage and shareable-URL persistence
 
-[Unreleased]: https://github.com/vatesfr/data-table/compare/v0.21.0...HEAD
+[Unreleased]: https://github.com/vatesfr/data-table/compare/v0.22.0...HEAD
+[0.22.0]: https://github.com/vatesfr/data-table/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/vatesfr/data-table/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/vatesfr/data-table/compare/v0.19.0...v0.20.0
 [0.19.0]: https://github.com/vatesfr/data-table/compare/v0.18.0...v0.19.0
