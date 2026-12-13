@@ -326,7 +326,9 @@ app.innerHTML = `
 
     <h2 id="row-selection" style="font-size:16px;font-weight:600;margin-top:40px;margin-bottom:4px;scroll-margin-top:56px">Row selection</h2>
     <p style="font-size:14px;color:var(--color-text-secondary);margin-top:0;margin-bottom:16px">
-      Pass <code>selectable</code> to show checkboxes; <code>onSelectionChange</code> receives the updated array.
+      Pass <code>selectable</code> to show checkboxes. The bar above the table reads <code>getSelection()</code>,
+      so it counts and acts on selected rows a search or filter hides too, and its <b>Show selected</b> lists
+      just them (<code>setSelectedOnly</code>, with <code>onSelectedOnlyChange</code> to keep its label right).
       Shift-click a checkbox to select (or deselect) the whole range since the last-clicked row.
       Click a row then use ↑/↓/Home/End to move focus (↑/↓ cross page boundaries; <code>Ctrl</code>+Home/End
       jump to the true first/last row across all pages), <code>Space</code> to select, and Shift+↑/↓/Home/End
@@ -488,27 +490,38 @@ const table2 = createDataTable<Employee>(document.getElementById('table2')!, {
   initialViewState: { visibleCols: SELECTION_VISIBLE, pageSize: 5 },
   labels: LOCALES[currentLocale],
   selectable: true,
-  onSelectionChange(rows) {
-    if (rows.length === 0) {
-      banner.style.display = 'none'
-    } else {
-      banner.style.display = 'flex'
-      banner.innerHTML = `
-        <span style="color:var(--color-text-info);font-weight:500;white-space:nowrap">${rows.length} selected</span>
-        <span style="color:var(--color-text-secondary);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
-          ${rows.map((r) => r.name).join(', ')}
-        </span>
-        <button style="padding:3px 10px;border-radius:4px;border:0.5px solid var(--color-border-info);
-          background:transparent;color:var(--color-text-info);cursor:pointer;font-size:13px;font-family:inherit">Delete</button>
-      `
-      banner.querySelector('button')!.onclick = () => {
-        selectionData = selectionData.filter((r) => !rows.includes(r))
-        table2.setData(selectionData)
-      }
-    }
-  },
+  onSelectionChange: renderBanner,
 })
+table2.onSelectedOnlyChange(renderBanner)
 wireViewPersistence(table2, 'selection')
+
+const BAR_BUTTON_STYLE = `padding:3px 10px;border-radius:4px;border:0.5px solid var(--color-border-info);
+  background:transparent;color:var(--color-text-info);cursor:pointer;font-size:13px;font-family:inherit`
+
+// Counts and acts on every selected row (getSelection), those a search or filter hides included
+function renderBanner(): void {
+  const rows = table2.getSelection()
+  const selectedOnly = table2.isSelectedOnly()
+  if (rows.length === 0 && !selectedOnly) {
+    banner.style.display = 'none'
+    return
+  }
+  banner.style.display = 'flex'
+  banner.innerHTML = `
+    <span style="color:var(--color-text-info);font-weight:500;white-space:nowrap">${rows.length} selected</span>
+    <span style="color:var(--color-text-secondary);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+      ${rows.map((r) => r.name).join(', ')}
+    </span>
+    <button data-action="toggle" style="${BAR_BUTTON_STYLE}">${selectedOnly ? 'Show all' : 'Show selected'}</button>
+    <button data-action="delete" style="${BAR_BUTTON_STYLE}">Delete</button>
+  `
+  banner.querySelector<HTMLButtonElement>('[data-action="toggle"]')!.onclick = () =>
+    table2.setSelectedOnly(!selectedOnly)
+  banner.querySelector<HTMLButtonElement>('[data-action="delete"]')!.onclick = () => {
+    selectionData = selectionData.filter((r) => !rows.includes(r))
+    table2.setData(selectionData)
+  }
+}
 
 // ---- Table: row click ----
 

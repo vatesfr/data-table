@@ -214,7 +214,8 @@ export function App() {
 
   // Bulk actions
   const [notice, setNotice] = createSignal('')
-  const selected = () => table.selection.rows()
+  // Every selected user, those the view hides included: what the actions act on
+  const selected = () => [...table.selection.all()]
   // `done` words the outcome; users `change` returns nothing for are reported as unchanged
   const updateSelected = (done: string, change: (u: User) => Partial<User> | undefined) => {
     const ids = new Set(selected().map((u) => u.id))
@@ -253,7 +254,7 @@ export function App() {
   return (
     <Shell
       title="User directory"
-      context="150 accounts of a SaaS workspace. Pick a saved view or save your own; the current view survives a reload. The language menu switches the table's built-in labels (toolbar, menus, pager); column headers and data belong to the app and stay in English. Select users for bulk actions, also from the keyboard: Tab to “Jump to rows” (or through the headers), ↑/↓ to move, Space to select (Shift+↑/↓ extends); the actions appear in the toolbar above the headers."
+      context="150 accounts of a SaaS workspace. Pick a saved view or save your own; the current view survives a reload. The language menu switches the table's built-in labels (toolbar, menus, pager); column headers and data belong to the app and stay in English. Select users for bulk actions, also from the keyboard: Tab to “Jump to rows” (or through the headers), ↑/↓ to move, Space to select (Shift+↑/↓ extends); the actions appear in the toolbar above the headers, and “Review” lists just the selected users, even those the view hides."
       source={source}
     >
       <section class="panel" aria-label="Users">
@@ -290,8 +291,14 @@ export function App() {
           rowClass={(u) => (u.status === 'suspended' ? 'user-suspended' : undefined)}
           toolbarEnd={
             <div class="bulk" role="group" aria-label="Bulk actions">
-              <Show when={selected().length > 0}>
+              <Show when={selected().length > 0 || table.filter.selectedOnly()}>
                 <span class="bulk-count">{selected().length} selected</span>
+                <button
+                  class="btn"
+                  onClick={() => table.filter.setSelectedOnly(!table.filter.selectedOnly())}
+                >
+                  {table.filter.selectedOnly() ? 'Show all' : 'Review'}
+                </button>
                 <button class="btn" onClick={suspend}>
                   Suspend
                 </button>
