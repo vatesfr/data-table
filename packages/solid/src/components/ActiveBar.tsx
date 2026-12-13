@@ -214,6 +214,24 @@ export function ActiveBar<TRow extends object>(props: ActiveBarProps<TRow>) {
           )}
         </For>
       </Show>
+      <Show when={table.filter.selectedOnly()}>
+        {/* A span body: unlike the other chips, there's no dropdown for it to open (docs/toolbar.md) */}
+        <span class="dt-chip dt-chip--filter dt-chip--selected-only">
+          <span class="dt-chip-body">{table.labels().selectedOnly}</span>
+          <button
+            type="button"
+            class="dt-chip-x"
+            title={table.labels().showAllRows}
+            aria-label={table.labels().showAllRows}
+            onClick={(e) => {
+              focusChipNeighbor(e)
+              table.filter.setSelectedOnly(false)
+            }}
+          >
+            ×
+          </button>
+        </span>
+      </Show>
       <span class="dt-stats">
         {table.labels().rowCount(table.processedData().length, props.totalRows)}
         {table.group.by().length > 0 ? table.labels().groupCount(groupCount()) : ''}

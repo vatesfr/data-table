@@ -66,8 +66,10 @@ export function DataTableView<TRow extends object>(props: DataTableViewProps<TRo
   // On a phone the toolbar wraps: toolbarEnd ends the first line instead of taking a line of its own.
   const endFirst = () => narrow() && hasToolbarEnd()
   const showColumns = () => props.showColumns !== false && table.columns.list().length >= 2
-  // Apart from `initialViewState`, which "Clear all" returns to
-  const canClearAll = createMemo(() => isViewClearable(table.getViewState()))
+  // Apart from `initialViewState`, which "Clear all" returns to; selected only isn't in the view state
+  const canClearAll = createMemo(
+    () => isViewClearable(table.getViewState()) || table.filter.selectedOnly(),
+  )
   // The divider separates the shape controls from the find ones: only drawn with both sides
   const hasShapeControls = () =>
     showColumns() || groupableCols().length > 0 || sortableCols().length > 0

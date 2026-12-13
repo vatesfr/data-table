@@ -136,6 +136,30 @@ describe('DataTable', () => {
     dispose()
   })
 
+  it('shows Clear all for selected only alone, and Clear all turns it off', () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    let table!: ReturnType<typeof createTableState<Row>>
+    const dispose = createRoot((d) => {
+      table = createTableState(ROWS, COLS)
+      render(() => <DataTableView table={table} />, container)
+      return d
+    })
+    const clearAll = () =>
+      [...container.querySelectorAll<HTMLButtonElement>('button')].find(
+        (b) => b.textContent === '× Clear all',
+      )
+    table.selection.toggle(ROWS[1])
+    expect(clearAll()).toBeUndefined()
+    table.filter.setSelectedOnly(true)
+    expect(rowNames(container)).toEqual(['Bob'])
+    clearAll()!.click()
+    expect(table.filter.selectedOnly()).toBe(false)
+    expect(rowNames(container)).toEqual(['Alice', 'Bob'])
+    expect(clearAll()).toBeUndefined()
+    dispose()
+  })
+
   it('moves focus to the first toolbar button after Clear all when search is hidden', () => {
     const container = document.createElement('div')
     document.body.appendChild(container)
