@@ -154,14 +154,13 @@ describe('rovingHeaderRow', () => {
 
   it('follows a moved column: ArrowLeft goes to its new left neighbour', async () => {
     const row = mount(th('a') + th('b') + th('c'))
-    const c = q('[data-col-key=c]')
-    q('[data-col-key=c] .dt-th-sort').focus()
-    row.prepend(c)
-    await tick()
     const cSort = q('[data-col-key=c] .dt-th-sort')
+    cSort.focus()
+    row.insertBefore(q('[data-col-key=c]'), q('[data-col-key=b]'))
+    await tick()
     expect(stopsIn(row)).toEqual([cSort])
-    press(q('[data-col-key=a] .dt-th-sort'), 'ArrowLeft')
-    expect(document.activeElement).toBe(q('[data-col-key=c] [data-col-menu]'))
+    press(cSort, 'ArrowLeft')
+    expect(document.activeElement).toBe(q('[data-col-key=a] [data-col-menu]'))
   })
 
   it('gives a re-rendered column its part back', async () => {
