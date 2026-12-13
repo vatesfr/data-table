@@ -4,7 +4,7 @@
 
 UX backlog from `ux-review` runs against [use cases](use-cases.md) and [UI guidelines](ui-guidelines.md). Each item names the use cases it slows down and, when not all three, the adapters; `ux-fix` fixes one per commit and removes it once shipped. IDs are never reused.
 
-Next free ID: **U49** (IDs are never reused, including ones dropped before committing; `npm run check:docs` checks it against the file's history).
+Next free ID: **U50** (IDs are never reused, including ones dropped before committing; `npm run check:docs` checks it against the file's history).
 
 Severity: **blocker** (goal unreachable) · **major** (reached with confusion or a workaround) · **minor** (friction) · **polish**.
 
@@ -30,3 +30,4 @@ Seeded 2026-10-04 from issues reported by a consumer app, each reproduced on the
 ## Toolbar
 
 - **U46 · polish · UC07** — when the toolbar wraps on a phone, its divider can end a line on its own (showcase users at 390 px: divider after Sort, search on the next line). Seen in Solid.
+- **U49 · minor · UC01** — Esc in the toolbar's search box does nothing, though [UI guidelines](ui-guidelines.md) say Esc clears a non-empty search first: the box is a plain text input in every adapter; only the dropdown searches handle Esc. Found while planning the selected-only view, from the code, not a browser walk. All adapters.
