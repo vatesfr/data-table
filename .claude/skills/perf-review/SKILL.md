@@ -30,5 +30,6 @@ Measures, never guesses. Prefer numbers machine load can't move (instructions, b
 ## Fix
 
 - One finding per commit: a failing test first (a `recompute.test.ts` count, or a core test), then the fix in every adapter, then before/after with the same script.
+- Only propose changes that land the same way in every adapter and need no special case to stay correct; an idea that works safely in only some adapters, or adds complexity for a modest gain, is recorded as rejected in performance.md instead.
 
 <!-- check-docs-ignore: uptime sudo cpupower frequency-set powersave takeHeapSnapshot -->
