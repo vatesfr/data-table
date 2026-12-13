@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { createRoot } from 'solid-js'
 import { encodeViewState, decodeViewState } from '@vates/data-table-core/internal'
 import { createTableState } from '../createTableState'
@@ -69,6 +69,21 @@ describe('usePersistedView', () => {
 })
 
 describe('useUrlView', () => {
+  it('warns when a second live table syncs to the same paramName', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const mountOne = (paramName: string) => mountTable((t) => useUrlView(t, { paramName })).dispose
+    const disposeFirst = mountOne('dup-solid')
+    mountOne('other-solid')
+    expect(warn).not.toHaveBeenCalled()
+    const disposeSecond = mountOne('dup-solid')
+    expect(warn).toHaveBeenCalledOnce()
+    disposeSecond()
+    disposeFirst()
+    mountOne('dup-solid')()
+    expect(warn).toHaveBeenCalledOnce()
+    warn.mockRestore()
+  })
+
   it('ignores a wrongly typed field in the URL and applies the rest (#44)', () => {
     window.history.replaceState(null, '', `/?view=${encodeRawView('{"f":[["name",5]],"q":"abc"}')}`)
     const { table, dispose } = mountTable((t) => useUrlView(t))

@@ -3,6 +3,7 @@ import {
   saveOrClearViewInStorage,
   readViewFromUrlParam,
   writeViewToUrlParam,
+  claimUrlParam,
   resetView as resetViewCore,
   type ViewStateApi as CoreViewStateApi,
   type ResetViewOptions,
@@ -48,6 +49,7 @@ export function syncViewToUrl(table: ViewStateApi, options?: SyncViewToUrlOption
     if (view) table.setViewState(view)
   }
 
+  const release = claimUrlParam(paramName)
   applyFromUrl()
   window.addEventListener('popstate', applyFromUrl)
 
@@ -56,6 +58,7 @@ export function syncViewToUrl(table: ViewStateApi, options?: SyncViewToUrlOption
   })
 
   return () => {
+    release()
     window.removeEventListener('popstate', applyFromUrl)
     unsubscribe()
   }

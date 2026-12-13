@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- **Warning for two tables on one URL parameter**: when a second live table syncs its view to the same `paramName` (default `view`), the console warns that they will overwrite each other.
 - **Vanilla: search from outside the table**: `setSearchQuery(query)` sets the global search and keeps the rest of the view, instead of `setViewState({ ...getViewState(), searchQuery })`.
 - **Row density and header style tokens**: `--dt-cell-padding` sets cell padding (default `8px 12px`), and `--dt-header-background`, `--dt-header-color`, `--dt-header-font-weight` and `--dt-header-text-transform` style the header row; each defaults to today's look.
 - **Set an exact sort in one call**: `table.sort.replace(key, dir)` sorts by `key` alone in that direction, without cycling; a grouped column's direction changes in place.

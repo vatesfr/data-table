@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { encodeViewState, decodeViewState } from '@vates/data-table-core/internal'
 import { createDataTable } from '../index'
 import { persistViewToLocalStorage, syncViewToUrl, resetView, persistView } from '../persistence'
@@ -68,6 +68,22 @@ describe('persistence helpers', () => {
   })
 
   describe('syncViewToUrl', () => {
+    it('warns when a second live table syncs to the same paramName', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const syncOne = (paramName: string) =>
+        syncViewToUrl(createDataTable(container, { data: ROWS, columns: COLS }), { paramName })
+      const stopFirst = syncOne('dup-vanilla')
+      syncOne('other-vanilla')
+      expect(warn).not.toHaveBeenCalled()
+      const stopSecond = syncOne('dup-vanilla')
+      expect(warn).toHaveBeenCalledOnce()
+      stopSecond()
+      stopFirst()
+      syncOne('dup-vanilla')()
+      expect(warn).toHaveBeenCalledOnce()
+      warn.mockRestore()
+    })
+
     it('ignores a wrongly typed field in the URL and applies the rest (#44)', () => {
       window.history.replaceState(
         null,

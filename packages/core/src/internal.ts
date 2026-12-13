@@ -25,5 +25,6 @@ export {
   saveOrClearViewInStorage,
   readViewFromUrlParam,
   writeViewToUrlParam,
+  claimUrlParam,
   resetView,
 } from './viewPersistence'

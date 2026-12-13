@@ -65,6 +65,23 @@ describe('usePersistedView', () => {
 })
 
 describe('useUrlView', () => {
+  it('warns when a second live table syncs to the same paramName', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const mountOne = (paramName: string) =>
+      renderHook(() => useUrlView(useTableState(ROWS, COLS), { paramName }))
+    const first = mountOne('dup-react')
+    mountOne('other-react')
+    expect(warn).not.toHaveBeenCalled()
+    const second = mountOne('dup-react')
+    expect(warn).toHaveBeenCalledOnce()
+    expect(warn.mock.calls[0][0]).toContain('"dup-react"')
+    second.unmount()
+    first.unmount()
+    mountOne('dup-react').unmount()
+    expect(warn).toHaveBeenCalledOnce()
+    warn.mockRestore()
+  })
+
   it('ignores a wrongly typed field in the URL and applies the rest (#44)', () => {
     window.history.replaceState(null, '', `/?view=${encodeRawView('{"f":[["name",5]],"q":"abc"}')}`)
     const { result } = renderHook(() => {

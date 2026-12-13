@@ -5,6 +5,7 @@ import {
   saveOrClearViewInStorage,
   readViewFromUrlParam,
   writeViewToUrlParam,
+  claimUrlParam,
   resetView as resetViewCore,
   type ViewStateApi,
   type ResetViewOptions,
@@ -65,9 +66,13 @@ export function useUrlView(table: ViewStateApi, options?: UseUrlViewOptions): vo
       const view = readViewFromUrlParam(paramName)
       if (view) table.setViewState(view)
     }
+    const release = claimUrlParam(paramName)
     applyFromUrl()
     window.addEventListener('popstate', applyFromUrl)
-    return () => window.removeEventListener('popstate', applyFromUrl)
+    return () => {
+      release()
+      window.removeEventListener('popstate', applyFromUrl)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [paramName])
 

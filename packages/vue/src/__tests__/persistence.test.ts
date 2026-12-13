@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest'
+import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
 import { encodeViewState, decodeViewState } from '@vates/data-table-core/internal'
@@ -69,6 +69,22 @@ describe('usePersistedView', () => {
 })
 
 describe('useUrlView', () => {
+  it('warns when a second live table syncs to the same paramName', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const mountOne = (paramName: string) =>
+      mountWithTableState((t) => useUrlView(t, { paramName })).wrapper
+    const first = mountOne('dup-vue')
+    mountOne('other-vue')
+    expect(warn).not.toHaveBeenCalled()
+    const second = mountOne('dup-vue')
+    expect(warn).toHaveBeenCalledOnce()
+    second.unmount()
+    first.unmount()
+    mountOne('dup-vue').unmount()
+    expect(warn).toHaveBeenCalledOnce()
+    warn.mockRestore()
+  })
+
   it('ignores a wrongly typed field in the URL and applies the rest (#44)', () => {
     window.history.replaceState(null, '', `/?view=${encodeRawView('{"f":[["name",5]],"q":"abc"}')}`)
     const { table } = mountWithTableState((t) => useUrlView(t))
