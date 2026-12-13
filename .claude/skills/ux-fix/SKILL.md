@@ -33,7 +33,7 @@ The smallest change closing the item, the same in every adapter (CLAUDE.md's Par
 
 - Remove the item from improvements.md, or narrow it to what's left and say so.
 - CLAUDE.md's Development workflow: `CHANGELOG.md` under `## [Unreleased]` in user-facing words, the feature doc updated, the demos if the fix adds something to show, a pitfall if something surprised.
-- Commit (Conventional Commits, scope of the area): subject says what changed for the user, body names `U<n>` and why. The pre-commit hook runs the full checks.
+- Commit (Conventional Commits, scope of the area): subject says what changed for the user, body names `U<n>` and why. The pre-commit hook runs every check but e2e: run `npm run e2e` first when the fix added or touched an e2e test.
 
 ## Report
 
