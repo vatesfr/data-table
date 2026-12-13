@@ -9,6 +9,7 @@
 // - Full-width panels leave 17 px: twice the 8 px viewport clamp margin plus borders; the narrow Filter panel's 100vw includes a classic scrollbar.
 // - .dt's color-scheme has no fallback: without --dt-color-scheme it inherits the page's instead of resetting it.
 // - A group header is one cell whose .dt-group-label sticks to the scrollport's left edge, capped at --dt-wrap-width (trackWrapWidth) so it wraps in view; its check and arrow take their content width plus 12 px paddings (no fixed width: the old columns' widths came from table layout), so the checkbox lines up with the rows'; the cap leaves out the row's 3 px left border.
+// - The header menu button's hover tint is its own colour, so it stays readable on any --dt-header-background.
 // - Row focus ring: :focus-visible (a click focuses the row), inset (the scroll wrapper clips); a pinned cell redraws its top and bottom edges and drops its row border.
 export const DT_STYLES = `
 .dt{font-family:inherit;font-size:var(--font-size-lg,14px);color:var(--color-text-primary,#1a1916);color-scheme:var(--dt-color-scheme)}
@@ -95,7 +96,7 @@ export const DT_STYLES = `
 .dt-th-sort{display:inline-flex;align-items:center;gap:4px;padding:0;border:none;background:none;font:inherit;color:inherit;text-transform:inherit;cursor:inherit}
 .dt-th-menu-icon{width:14px;height:14px;flex-shrink:0}
 .dt-th-menu{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;width:24px;height:24px;margin:-4px 0 -4px auto;padding:0;border:none;border-radius:4px;background:none;color:inherit;font:inherit;cursor:pointer}
-.dt-th-menu:hover,.dt-th-menu[aria-expanded=true]{background:var(--color-background-secondary,#f7f6f3)}
+.dt-th-menu:hover,.dt-th-menu[aria-expanded=true]{background:color-mix(in srgb,currentColor 15%,transparent)}
 .dt-th-menu--filtered{color:var(--color-text-info,#185fa5);font-weight:var(--font-weight-bold,700)}
 .dt-th-menu-panel{padding:4px 0;max-width:calc(100% - 17px);text-transform:none}
 .dt-th-menu-panel--drilled{max-height:none;padding:0;overflow:hidden}
