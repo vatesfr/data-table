@@ -23,6 +23,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - ⚠️ **BREAKING (React):** a column's `render` now also draws its group totals, as in Solid and vanilla. Set `aggregateFormat` to keep a plain-text total.
 - ⚠️ **BREAKING:** **a group header row is one cell**: its checkbox, arrow and label sit in a `.dt-group-label` inside a single `.dt-group-td` (as `.dt-group-check`, `.dt-group-arrow` and `.dt-group-text`), a grouped table no longer adds an empty first column to its rows, and its keyboard focus is on its `.dt-group-toggle` button instead of the row. Update CSS or queries that targeted the header's separate cells or the focused group row.
 - ⚠️ **BREAKING:** `DataTableLabels` gains a required `formatCount` label, so a complete custom locale must add it; partial `labels` overrides are unaffected.
+- ⚠️ **BREAKING:** `DataTableLabels` gains a required `formatDate(date, options)` label (e.g. `(d, o) => d.toLocaleDateString('fr', o)`), so a complete custom locale must add it; partial `labels` overrides are unaffected.
 - **A group's checkbox and Space select the whole group**, also when it's split across pages.
 - **Solid, vanilla: an empty group total shows nothing**: `render` is no longer called with a `null`/`undefined` aggregate, as in React and Vue.
 
@@ -33,6 +34,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Fixed
 
+- **Month names follow the table's language**: `datePartGroup`/`formatDatePart` group headers and the date filter's months were named in the browser's language, so a French table in an English browser read "May 2024". They now use the table's `formatDate` label; a column's `groupFormat` receives the labels as its second argument to do the same.
 - **"All" match mode no longer empties a single-value column's filter**: with `multiMode: 'and'` (or a saved "all" mode) on a column holding one value per row, including two values showed no rows, and its chip read "A & B". Such a column now always matches any of its included values.
 - **A plain column's filter checklist shows "only these values"**: an include filter on a single-value column, set by `initialViewState`, `setViewState` or `filter.setValues`, narrowed the rows while the checklist showed every value ticked. The checklist now ticks only the included values and edits that filter, so an app's own "show only" control can write `filter.setValues(key, values, true)` instead of excluding every other value; values that arrive later stay hidden. Once no value is included, the checklist is back to all ticked.
 - **Counts are digit-grouped**: the row count, group counts, the pager's page numbers and the filter checklist's per-value counts now read `10,010` (in each locale's own style) instead of `10010`. A new `formatCount` label sets the checklist's format; a custom `rowCount` label formats its own numbers.

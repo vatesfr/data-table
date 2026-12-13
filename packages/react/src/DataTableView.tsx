@@ -1648,7 +1648,7 @@ export function DataTableView<TRow extends object>({
                               type="checkbox"
                               checked={groupAllSelected(rows)}
                               aria-label={L.selectGroup(
-                                groupText(columns, groupBy, keyParts, rows[0]),
+                                groupText(columns, groupBy, keyParts, rows[0], L),
                               )}
                               onChange={() => toggleSelectAll(rows)}
                             />
@@ -1664,7 +1664,7 @@ export function DataTableView<TRow extends object>({
                           }}
                           tabIndex={isFocusTarget({ kind: 'group', key: gkey }) ? 0 : -1}
                           aria-expanded={!isCollapsed}
-                          aria-label={groupText(columns, groupBy, keyParts, rows[0])}
+                          aria-label={groupText(columns, groupBy, keyParts, rows[0], L)}
                         >
                           {isCollapsed ? '▶' : '▼'}
                         </button>
@@ -1677,7 +1677,7 @@ export function DataTableView<TRow extends object>({
                             // its label renders from the group's own keyPart via groupFormat instead
                             // of the normal cellValue/format pipeline.
                             const label = col?.groupValue
-                              ? (col.groupFormat?.(keyParts[i]) ?? keyParts[i])
+                              ? (col.groupFormat?.(keyParts[i], L) ?? keyParts[i])
                               : (() => {
                                   const raw = col ? getColumnValue(col, rows[0]) : undefined
                                   const value = Array.isArray(raw) ? keyParts[i] : raw

@@ -564,7 +564,7 @@ function groupRawValue(group: PagedGroup<TRow>, key: string, i: number): unknown
  */
 function groupBucketLabel(group: PagedGroup<TRow>, key: string, i: number): string {
   const col = findCol(key)
-  return col?.groupFormat?.(group.keyParts[i]) ?? group.keyParts[i]
+  return col?.groupFormat?.(group.keyParts[i], L.value) ?? group.keyParts[i]
 }
 
 function hasSlot(name: string): boolean {
@@ -1798,7 +1798,7 @@ async function onFilterDropdownKeydown(event: KeyboardEvent): Promise<void> {
                       type="checkbox"
                       :checked="isGroupAllSelected(group.rows)"
                       :aria-label="
-                        L.selectGroup(groupText(columns, groupBy, group.keyParts, group.rows[0]))
+                        L.selectGroup(groupText(columns, groupBy, group.keyParts, group.rows[0], L))
                       "
                       @change="toggleSelectAll(group.rows)"
                     />
@@ -1810,7 +1810,7 @@ async function onFilterDropdownKeydown(event: KeyboardEvent): Promise<void> {
                     class="dt-group-arrow dt-group-toggle"
                     :tabindex="isFocusTarget({ kind: 'group', key: group.key! }) ? 0 : -1"
                     :aria-expanded="!groupCollapsed(group.key!)"
-                    :aria-label="groupText(columns, groupBy, group.keyParts, group.rows[0])"
+                    :aria-label="groupText(columns, groupBy, group.keyParts, group.rows[0], L)"
                   >
                     {{ groupCollapsed(group.key!) ? '▶' : '▼' }}
                   </button>

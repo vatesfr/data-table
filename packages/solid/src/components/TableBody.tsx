@@ -464,7 +464,13 @@ function GroupHeaderRow<TRow extends object>(props: GroupHeaderRowProps<TRow>) {
   let cbEl: HTMLInputElement | undefined
   let toggleEl: HTMLButtonElement | undefined
   const label = () =>
-    groupText(props.columns, table.group.by(), props.group.keyParts, props.group.rows[0])
+    groupText(
+      props.columns,
+      table.group.by(),
+      props.group.keyParts,
+      props.group.rows[0],
+      table.labels(),
+    )
   createEffect(() => {
     applyCheckboxState(cbEl, groupAllSelected(), groupSomeSelected())
   })
@@ -507,6 +513,7 @@ function GroupHeaderRow<TRow extends object>(props: GroupHeaderRowProps<TRow>) {
                         table.group.by(),
                         props.group.keyParts,
                         props.group.rows[0],
+                        table.labels(),
                       ),
                     )}
                   onClick={(e) => {
@@ -542,7 +549,7 @@ function GroupHeaderRow<TRow extends object>(props: GroupHeaderRowProps<TRow>) {
                       </Show>
                       <span class="dt-group-colname">{gCol?.label ?? gColKey}:</span>{' '}
                       {gCol?.groupValue
-                        ? (gCol.groupFormat?.(props.group.keyParts[gi()]) ??
+                        ? (gCol.groupFormat?.(props.group.keyParts[gi()], table.labels()) ??
                           props.group.keyParts[gi()])
                         : renderGroupCellValue(
                             gCol,

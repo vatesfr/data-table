@@ -572,6 +572,7 @@ export function FilterPane<TRow extends object>(props: FilterPaneProps<TRow>) {
                     selected={table.filter.include()[col().key] ?? new Set()}
                     counts={stringValueCounts()}
                     formatCount={table.labels().formatCount}
+                    formatDate={table.labels().formatDate}
                     expanded={expanded()}
                     searchActive={searchTerm() !== ''}
                     onToggleExpand={toggleExpand}

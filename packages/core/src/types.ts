@@ -98,10 +98,10 @@ export interface ColumnDefBase<TRow extends object = Record<string, unknown>> {
    */
   groupValue?: (value: unknown, row: TRow, col: ColumnDefBase<TRow>) => unknown
   /**
-   * Formats a `groupValue` bucket key for the group header, e.g. `40` → `"40–50%"`. Default: the
-   * raw key.
+   * Formats a `groupValue` bucket key for the group header, e.g. `40` → `"40–50%"`, given the
+   * table's labels (e.g. `labels.formatDate` for a date bucket). Default: the raw key.
    */
-  groupFormat?: (keyPart: string) => string
+  groupFormat?: (keyPart: string, labels: DataTableLabels) => string
   /**
    * Keeps this column's cells while it's in `groupBy`, instead of hiding them as redundant with the
    * group header: for a `groupValue`-bucketed column (the header shows only the bucket) or a
@@ -211,6 +211,9 @@ export interface DataTableLabels {
   clearSearch: string
   /** Digit-grouped count (`10,010`): the filter checklist's counts, and every built-in count label of the locale */
   formatCount: (count: number) => string
+  /** A date in the locale's language (`date.toLocaleDateString(locale, options)`): date group
+   * labels (`datePartGroup`) and the date filter's month names */
+  formatDate: (date: Date, options: Intl.DateTimeFormatOptions) => string
   rowCount: (filtered: number, total: number) => string
   groupCount: (count: number) => string
   groupLabel: (index: number) => string

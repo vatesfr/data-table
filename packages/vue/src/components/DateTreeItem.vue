@@ -5,6 +5,7 @@ import {
   sumDateTreeNodeCount,
   type DateTreeNode,
 } from '@vates/data-table-core/internal'
+import type { DataTableLabels } from '@vates/data-table-core'
 // Self-imported for recursion, whatever the build's filename-based self-reference support
 import DateTreeItem from './DateTreeItem.vue'
 import { vIndeterminate } from '../directives/vIndeterminate'
@@ -15,6 +16,7 @@ const props = defineProps<{
   selected: Set<string>
   counts: Map<string, number>
   formatCount: (n: number) => string
+  formatDate: DataTableLabels['formatDate']
   expanded: Set<string>
   searchActive: boolean
 }>()
@@ -33,7 +35,7 @@ function isExpanded(node: DateTreeNode): boolean {
 }
 
 function label(node: DateTreeNode): string {
-  return formatDateTreeLabel(node.key, props.depth)
+  return formatDateTreeLabel(node.key, props.depth, props.formatDate)
 }
 </script>
 
@@ -64,6 +66,7 @@ function label(node: DateTreeNode): string {
       :selected="selected"
       :counts="counts"
       :format-count="formatCount"
+      :format-date="formatDate"
       :expanded="expanded"
       :search-active="searchActive"
       @toggle-node="(n, e) => emit('toggleNode', n, e)"

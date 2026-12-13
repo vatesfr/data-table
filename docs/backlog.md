@@ -26,7 +26,6 @@ What `demo/showcase` pages wanted and the public API couldn't give. Each page ma
 - **B29 · low · S** — no hook to style group header and aggregate rows (e.g. as report section breaks). Page: ledger (no comment: nothing in the page would change).
 - **B30 · medium · S** — no public way to build a share link for a view that isn't applied (`encodeViewState` is internal), so saved searches are buttons, not links. Page: logs.
 - **B31 · medium · M** — date grouping stops at the day (`DatePart`); a log viewer wants hour or minute buckets. Page: logs.
-- **B33 · high · M** — `datePartGroup('month')` and the date filter tree name months in the browser's locale, not the table's labels; a French table in an English browser mixes languages. Page: ledger.
 - **B36 · medium · M** — a column header can't carry a description or tooltip, which abbreviated headers (GP, G, A) need. Page: sports.
 - **B37 · low · M** — groups order only by their key, never by an aggregate (e.g. clubs by total points). Page: sports.
 - **B38 · low · S** — `numericRangeGroup`'s unit is only a suffix ("50–100 €", never "€50–€100"). Page: catalog.

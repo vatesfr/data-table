@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { mount, flushPromises } from '@vue/test-utils'
 import DataTableRaw from '../DataTable.vue'
 import type { ColumnDef } from '../types'
+import { LABELS_FR } from '@vates/data-table-core'
 import { stubMatchMedia } from '../../../core/src/__tests__/stubMatchMedia'
 
 // vue-tsc can't carry the SFC's `generic="TRow extends object"` parameter through
@@ -349,6 +350,27 @@ describe('DataTable — bucketed grouping (groupValue/groupFormat)', () => {
     // scores 90 and 60 bucket to 80 and 60 -> "80–100" and "60–80"
     expect(wrapper.text()).toContain('80–100')
     expect(wrapper.text()).toContain('60–80')
+  })
+
+  it("hands groupFormat the table's labels", () => {
+    const cols: ColumnDef<Row>[] = [
+      {
+        key: 'name',
+        label: 'Name',
+        groupable: true,
+        groupValue: (v) => v,
+        groupFormat: (k, L) => L.formatDate(new Date(2024, 4, 1), { month: 'long' }) + k,
+      },
+    ]
+    const wrapper = mount(DataTable, {
+      props: {
+        data: ROWS,
+        columns: cols,
+        labels: LABELS_FR,
+        initialViewState: { groupBy: ['name'] },
+      },
+    })
+    expect(wrapper.find('.dt-group-text').text()).toContain('mai')
   })
 })
 
