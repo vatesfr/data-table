@@ -7,6 +7,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+## [0.23.0] - 2026-12-13
+
 ### Changed
 
 - ⚠️ **BREAKING:** **missing or unparseable numbers and dates sort last in both directions**: on a `type: 'number'` or `'date'` column without a `compare`, empty values and values its `parseDate` can't read (`"TBA"`) now stay at the bottom of a descending sort too, rows and groups alike, instead of coming first. To place them elsewhere, set a `compare`.
@@ -516,7 +518,8 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - Grouped columns automatically hide from the table header and reappear when grouping is cleared
 - View persistence and sharing: `getViewState`/`setViewState` snapshot sort/filter/group/page/search state; `usePersistedView`/`persistViewToLocalStorage` and `useUrlView`/`syncViewToUrl` helpers for localStorage and shareable-URL persistence
 
-[Unreleased]: https://github.com/vatesfr/data-table/compare/v0.22.0...HEAD
+[Unreleased]: https://github.com/vatesfr/data-table/compare/v0.23.0...HEAD
+[0.23.0]: https://github.com/vatesfr/data-table/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/vatesfr/data-table/compare/v0.21.0...v0.22.0
 [0.21.0]: https://github.com/vatesfr/data-table/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/vatesfr/data-table/compare/v0.19.0...v0.20.0
