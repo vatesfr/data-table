@@ -456,6 +456,7 @@ interface ColumnDef<TRow extends object> {
 | `setColumns(cols: ColumnDef<TRow>[])`       | Replace the column definitions and re-render                                               |
 | `getViewState()`                            | Returns a serializable snapshot of sort/filter/group/page/etc. (not selection)             |
 | `setViewState(view: TableViewState)`        | Applies a view snapshot; fields absent from it reset to default                            |
+| `setSearchQuery(query: string)`             | Sets the global search, keeping the rest of the view — e.g. for an outside search box      |
 | `onViewChange(cb)`                          | Subscribes to view changes (not selection-only); returns an unsubscribe function           |
 | `getSelection()`                            | Current selection (by object identity), including rows hidden by a filter                  |
 | `setSelection(rows: TRow[])`                | Replaces the selection outright — e.g. to pre-select rows on load                          |
