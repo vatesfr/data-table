@@ -4,6 +4,7 @@ import { render, cleanup, act } from '@testing-library/react'
 import { useTableState } from '../useTableState'
 import { DataTableView } from '../DataTableView'
 import type { ColumnDef } from '../types'
+import { LABELS_FR, type DataTableLabels } from '@vates/data-table-core'
 
 interface Row {
   id: number
@@ -30,11 +31,13 @@ afterEach(cleanup)
 function Harness({
   onReady,
   selectable,
+  labels,
 }: {
   onReady: (table: ReturnType<typeof useTableState<Row>>) => void
   selectable?: boolean
+  labels?: Partial<DataTableLabels>
 }) {
-  const table = useTableState(ROWS, COLS)
+  const table = useTableState(ROWS, COLS, { labels })
   onReady(table)
   return <DataTableView table={table} data={ROWS} columns={COLS} selectable={selectable} />
 }
@@ -193,5 +196,60 @@ describe('DataTableView', () => {
       table!.setViewState({ groupBy: ['score'] })
     })
     expect(getByRole('checkbox', { name: 'Select group 90' })).toBeTruthy()
+  })
+
+  describe('selected only', () => {
+    // A getter: each act re-renders the harness into a new table object
+    const turnOn = (table: () => ReturnType<typeof useTableState<Row>>) => {
+      act(() => table().selection.toggle(ROWS[1]))
+      act(() => table().filter.setSelectedOnly(true))
+    }
+
+    it('shows a localized chip whose × is named for listing every row', () => {
+      let table!: ReturnType<typeof useTableState<Row>>
+      const { container } = render(<Harness onReady={(t) => (table = t)} labels={LABELS_FR} />)
+      expect(container.querySelector('.dt-chip--selected-only')).toBeNull()
+      turnOn(() => table)
+      const chip = container.querySelector('.dt-chip--selected-only')!
+      expect(chip.querySelector('.dt-chip-body')!.textContent).toBe('Sélection uniquement')
+      const x = chip.querySelector<HTMLButtonElement>('.dt-chip-x')!
+      expect(x.title).toBe('Afficher toutes les lignes')
+      expect(x.getAttribute('aria-label')).toBe('Afficher toutes les lignes')
+    })
+
+    it('its × turns it off and moves focus to the neighbour chip', () => {
+      let table!: ReturnType<typeof useTableState<Row>>
+      const { container, getByLabelText } = render(<Harness onReady={(t) => (table = t)} />)
+      act(() => table.sort.toggle('score'))
+      turnOn(() => table)
+      act(() =>
+        container.querySelector<HTMLButtonElement>('.dt-chip--selected-only .dt-chip-x')!.click(),
+      )
+      expect(table.filter.selectedOnly).toBe(false)
+      expect(document.activeElement).toBe(getByLabelText('Remove sort: Score'))
+    })
+
+    it('its × moves focus to the search box when it was the only chip', () => {
+      let table!: ReturnType<typeof useTableState<Row>>
+      const { container } = render(<Harness onReady={(t) => (table = t)} />)
+      turnOn(() => table)
+      act(() =>
+        container.querySelector<HTMLButtonElement>('.dt-chip--selected-only .dt-chip-x')!.click(),
+      )
+      expect(document.activeElement).toBe(container.querySelector('.dt-search-input'))
+    })
+
+    it('shows Clear all for selected only alone, and Clear all turns it off', () => {
+      let table!: ReturnType<typeof useTableState<Row>>
+      const { queryByRole, getAllByRole } = render(<Harness onReady={(t) => (table = t)} />)
+      const clearAll = () => queryByRole('button', { name: '× Clear all' })
+      expect(clearAll()).toBeNull()
+      turnOn(() => table)
+      expect(getAllByRole('row')).toHaveLength(2) // header + Bob
+      act(() => clearAll()!.click())
+      expect(table.filter.selectedOnly).toBe(false)
+      expect(clearAll()).toBeNull()
+      expect(getAllByRole('row')).toHaveLength(3)
+    })
   })
 })

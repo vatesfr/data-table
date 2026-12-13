@@ -424,14 +424,26 @@ function FullTable({ labels }: { labels?: Partial<DataTableLabels> }) {
   )
 }
 
+const BAR_BUTTON_STYLE = {
+  padding: '3px 10px',
+  borderRadius: 4,
+  border: '0.5px solid var(--color-border-info)',
+  background: 'transparent',
+  color: 'var(--color-text-info)',
+  cursor: 'pointer',
+  fontSize: 13,
+  fontFamily: 'inherit',
+}
+
+// The "N selected" bar needs `table.filter.setSelectedOnly`, so it lives with the table state
 function SelectionTable({
   data,
   labels,
-  onSelectionChange,
+  onDelete,
 }: {
   data: Employee[]
   labels?: Partial<DataTableLabels>
-  onSelectionChange: (rows: Employee[]) => void
+  onDelete: (rows: Employee[]) => void
 }) {
   const table = useTableState(data, COLUMNS, {
     getRowId: (r) => r.id,
@@ -440,16 +452,50 @@ function SelectionTable({
   })
   usePersistedView(table, VIEW_KEYS.selection.storageKey)
   useUrlView(table, { paramName: VIEW_KEYS.selection.paramName })
+  // Every selected row, those a search or filter hides included: what a bulk action acts on
+  const selected = [...table.selection.all]
+  const { selectedOnly, setSelectedOnly } = table.filter
   return (
     <>
+      {(selected.length > 0 || selectedOnly) && (
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 12,
+            padding: '8px 12px',
+            marginBottom: 12,
+            background: 'var(--color-background-info)',
+            border: '0.5px solid var(--color-border-info)',
+            borderRadius: 6,
+            fontSize: 13,
+          }}
+        >
+          <span style={{ color: 'var(--color-text-info)', fontWeight: 500, whiteSpace: 'nowrap' }}>
+            {selected.length} selected
+          </span>
+          <span
+            style={{
+              color: 'var(--color-text-secondary)',
+              flex: 1,
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {selected.map((r) => r.name).join(', ')}
+          </span>
+          <button onClick={() => setSelectedOnly(!selectedOnly)} style={BAR_BUTTON_STYLE}>
+            {selectedOnly ? 'Show all' : 'Show selected'}
+          </button>
+          <button style={BAR_BUTTON_STYLE}>Export</button>
+          <button onClick={() => onDelete(selected)} style={BAR_BUTTON_STYLE}>
+            Delete
+          </button>
+        </div>
+      )}
       <ViewControls onReset={() => resetView(table, VIEW_KEYS.selection)} />
-      <DataTableView
-        table={table}
-        data={data}
-        columns={COLUMNS}
-        selectable
-        onSelectionChange={onSelectionChange}
-      />
+      <DataTableView table={table} data={data} columns={COLUMNS} selectable />
     </>
   )
 }
@@ -528,7 +574,6 @@ const THEME_LABELS = { '': 'Auto', dark: 'Dark', light: 'Light' }
 
 export default function App() {
   const [localeKey, setLocaleKey] = useState('EN')
-  const [selected, setSelected] = useState<Employee[]>([])
   const [selectionData, setSelectionData] = useState(SAMPLE_DATA)
   const [clicked, setClicked] = useState<Employee | null>(null)
   const [theme, setTheme] = useState<'' | 'dark' | 'light'>('')
@@ -759,79 +804,23 @@ export default function App() {
           fontSize: 14,
           color: 'var(--color-text-secondary)',
           marginTop: 0,
-          marginBottom: selected.length > 0 ? 8 : 16,
+          marginBottom: 12,
         }}
       >
-        Pass <code>selectable</code> to show checkboxes; <code>onSelectionChange</code> receives the
-        updated array of selected rows. Shift-click a checkbox to select (or deselect) the whole
-        range since the last-clicked row. Click a row then use ↑/↓/Home/End to move focus (↑/↓ cross
-        page boundaries; <kbd>Ctrl</kbd>+Home/End jump to the true first/last row across all pages),{' '}
-        <kbd>Space</kbd> to select, and Shift+↑/↓/Home/End to extend the range from the keyboard.{' '}
+        Pass <code>selectable</code> to show checkboxes; the bar above the table reads{' '}
+        <code>table.selection.all</code>, so it counts and acts on selected rows a search or filter
+        hides too, and its <b>Show selected</b> lists just them (
+        <code>table.filter.setSelectedOnly</code>
+        ). Shift-click a checkbox to select (or deselect) the whole range since the last-clicked
+        row. Click a row then use ↑/↓/Home/End to move focus (↑/↓ cross page boundaries;{' '}
+        <kbd>Ctrl</kbd>+Home/End jump to the true first/last row across all pages), <kbd>Space</kbd>{' '}
+        to select, and Shift+↑/↓/Home/End to extend the range from the keyboard.{' '}
         <DocLink anchor="row-selection">📖 Docs</DocLink>
       </p>
-      {selected.length > 0 && (
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            padding: '8px 12px',
-            marginBottom: 12,
-            background: 'var(--color-background-info)',
-            border: '0.5px solid var(--color-border-info)',
-            borderRadius: 6,
-            fontSize: 13,
-          }}
-        >
-          <span style={{ color: 'var(--color-text-info)', fontWeight: 500, whiteSpace: 'nowrap' }}>
-            {selected.length} selected
-          </span>
-          <span
-            style={{
-              color: 'var(--color-text-secondary)',
-              flex: 1,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {selected.map((r) => r.name).join(', ')}
-          </span>
-          <button
-            style={{
-              padding: '3px 10px',
-              borderRadius: 4,
-              border: '0.5px solid var(--color-border-info)',
-              background: 'transparent',
-              color: 'var(--color-text-info)',
-              cursor: 'pointer',
-              fontSize: 13,
-              fontFamily: 'inherit',
-            }}
-          >
-            Export
-          </button>
-          <button
-            onClick={() => setSelectionData((rows) => rows.filter((r) => !selected.includes(r)))}
-            style={{
-              padding: '3px 10px',
-              borderRadius: 4,
-              border: '0.5px solid var(--color-border-info)',
-              background: 'transparent',
-              color: 'var(--color-text-info)',
-              cursor: 'pointer',
-              fontSize: 13,
-              fontFamily: 'inherit',
-            }}
-          >
-            Delete
-          </button>
-        </div>
-      )}
       <SelectionTable
         data={selectionData}
         labels={LOCALES[localeKey]}
-        onSelectionChange={setSelected}
+        onDelete={(gone) => setSelectionData((rows) => rows.filter((r) => !gone.includes(r)))}
       />
 
       <h2

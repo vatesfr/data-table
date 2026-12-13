@@ -60,6 +60,7 @@ import {
   selectRange,
   isRowSelected,
   getSelectedRows,
+  selectedOnlyRows,
   toggleRowInSelection,
   toggleAllInSelection,
   reconcileSelection,
@@ -3388,6 +3389,40 @@ describe('getSelectedRows', () => {
     const aRefetched: SelRow = { id: 1, name: 'a (refetched)' }
     const b: SelRow = { id: 2, name: 'b' }
     expect(getSelectedRows([aRefetched, b], new Set([a]), getRowId)).toEqual([aRefetched])
+  })
+})
+
+describe('selectedOnlyRows', () => {
+  const a: SelRow = { id: 1, name: 'a' }
+  const b: SelRow = { id: 2, name: 'b' }
+  const c: SelRow = { id: 3, name: 'c' }
+
+  it('keeps snapshot rows unticked since', () => {
+    expect(selectedOnlyRows([a, b, c], new Set([a, b]), new Set([a]))).toEqual([a, b])
+  })
+
+  it('adds rows selected since the snapshot', () => {
+    expect(selectedOnlyRows([a, b, c], new Set([a]), new Set([a, c]))).toEqual([a, c])
+  })
+
+  it('keeps the sorted order of the rows, not the selection order', () => {
+    expect(selectedOnlyRows([c, a, b], new Set([a]), new Set([c]))).toEqual([c, a])
+  })
+
+  it('with getRowId, matches refetched rows by id', () => {
+    const aRefetched: SelRow = { id: 1, name: 'a (refetched)' }
+    expect(selectedOnlyRows([aRefetched, b], new Set([a]), new Set(), getRowId)).toEqual([
+      aRefetched,
+    ])
+  })
+
+  it('without getRowId, drops rows whose objects are gone', () => {
+    const aRefetched: SelRow = { id: 1, name: 'a' }
+    expect(selectedOnlyRows([aRefetched, b], new Set([a]), new Set([a]))).toEqual([])
+  })
+
+  it('is empty with an empty snapshot and selection', () => {
+    expect(selectedOnlyRows([a, b], new Set(), new Set())).toEqual([])
   })
 })
 

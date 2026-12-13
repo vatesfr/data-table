@@ -66,4 +66,29 @@ describe('createTableState — pipeline recomputes', () => {
       dispose()
     })
   })
+  it('selected only: a tick filters nothing while off, and only lists while on', () => {
+    createRoot((dispose) => {
+      const table = createTableState(ROWS, COLS)
+      table.processedData()
+      vi.clearAllMocks()
+
+      table.selection.toggle(ROWS[0])
+      table.processedData()
+      expect(vi.mocked(logic.filterData)).not.toHaveBeenCalled()
+      expect(vi.mocked(logic.selectedOnlyRows)).not.toHaveBeenCalled()
+
+      table.filter.setSelectedOnly(true)
+      vi.clearAllMocks()
+      table.selection.toggle(ROWS[1])
+      expect(table.processedData()).toEqual(ROWS.slice(0, 2))
+      expect(vi.mocked(logic.selectedOnlyRows)).toHaveBeenCalledTimes(1)
+      expect(vi.mocked(logic.sortData)).not.toHaveBeenCalled()
+
+      vi.clearAllMocks()
+      table.filter.cycleValue('name', 'n1')
+      table.processedData()
+      expect(vi.mocked(logic.filterData)).toHaveBeenCalledTimes(1)
+      dispose()
+    })
+  })
 })

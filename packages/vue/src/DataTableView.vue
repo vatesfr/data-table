@@ -106,6 +106,8 @@ const {
   activeCount: activeFilterCount,
   clearColumn: clearColumnFilter,
   clear: clearFilters,
+  selectedOnly,
+  setSelectedOnly,
 } = props.table.filter
 const {
   by: groupBy,
@@ -523,8 +525,10 @@ async function onOpenFilterCol(key: string): Promise<void> {
   await nextTick()
   filterColRefs.get(key)?.focus()
 }
-// Apart from `initialViewState`, which "Clear all" returns to
-const canClearAll = computed(() => isViewClearable(props.table.getViewState()))
+// Apart from `initialViewState`, which "Clear all" returns to; selected only isn't in the view state
+const canClearAll = computed(
+  () => isViewClearable(props.table.getViewState()) || selectedOnly.value,
+)
 const hasAggregates = computed(() => activeColumns.value.some((c) => c.aggregate !== undefined))
 // The divider separates the shape controls from the find ones: only drawn with both sides
 const hasShapeControls = computed(
@@ -1695,6 +1699,19 @@ async function onFilterDropdownKeydown(event: KeyboardEvent): Promise<void> {
           </span>
         </template>
       </template>
+      <!-- A span body: unlike the other chips, there's no dropdown for it to open (docs/toolbar.md) -->
+      <span v-if="selectedOnly" class="dt-chip dt-chip--filter dt-chip--selected-only">
+        <span class="dt-chip-body">{{ L.selectedOnly }}</span>
+        <button
+          type="button"
+          class="dt-chip-x"
+          :title="L.showAllRows"
+          :aria-label="L.showAllRows"
+          @click="(focusChipNeighbor($event), setSelectedOnly(false))"
+        >
+          ×
+        </button>
+      </span>
       <span class="dt-stats">
         {{ L.rowCount(processedData.length, data.length) }}
         <template v-if="groupBy.length > 0">{{ L.groupCount(groupCount) }}</template>

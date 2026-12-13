@@ -243,7 +243,6 @@ function docLink(anchor: string, label: string): string {
   return `<a href="${README_URL}#${anchor}" target="_blank" rel="noopener" style="color:var(--color-text-secondary);text-decoration:underline">${label}</a>`
 }
 
-const selected = ref<Employee[]>([])
 const selectionData = ref(SAMPLE_DATA)
 const clicked = ref<Employee | null>(null)
 
@@ -334,6 +333,9 @@ const selectionTable = useTableState(selectionData, COLUMNS, () => ({
 }))
 usePersistedView(selectionTable, VIEW_KEYS.selection.storageKey)
 useUrlView(selectionTable, { paramName: VIEW_KEYS.selection.paramName })
+// Every selected row, those a search or filter hides included: what a bulk action acts on
+const selected = computed(() => [...selectionTable.selection.all.value])
+const { selectedOnly, setSelectedOnly } = selectionTable.filter
 
 const clickTable = useTableState(SAMPLE_DATA, COLUMNS, () => ({
   getRowId: (r) => r.id,
@@ -592,18 +594,21 @@ function fmtSalary(n: number | null) {
         fontSize: '14px',
         color: 'var(--color-text-secondary)',
         marginTop: 0,
-        marginBottom: selected.length > 0 ? '8px' : '16px',
+        marginBottom: '12px',
       }"
     >
-      Pass <code>selectable</code> to show checkboxes; listen to <code>@selection-change</code> for
-      the updated rows array. Shift-click a checkbox to select (or deselect) the whole range since
-      the last-clicked row. Click a row then use ↑/↓/Home/End to move focus (↑/↓ cross page
-      boundaries; <kbd>Ctrl</kbd>+Home/End jump to the true first/last row across all pages),
-      <kbd>Space</kbd> to select, and Shift+↑/↓/Home/End to extend the range from the keyboard.
+      Pass <code>selectable</code> to show checkboxes; the bar above the table reads
+      <code>table.selection.all</code>, so it counts and acts on selected rows a search or filter
+      hides too, and its <b>Show selected</b> lists just them
+      (<code>table.filter.setSelectedOnly</code>). Shift-click a checkbox to select (or deselect)
+      the whole range since the last-clicked row. Click a row then use ↑/↓/Home/End to move focus
+      (↑/↓ cross page boundaries; <kbd>Ctrl</kbd>+Home/End jump to the true first/last row across
+      all pages), <kbd>Space</kbd> to select, and Shift+↑/↓/Home/End to extend the range from the
+      keyboard.
       <span v-html="docLink('row-selection', '📖 Docs')" />
     </p>
     <div
-      v-if="selected.length > 0"
+      v-if="selected.length > 0 || selectedOnly"
       style="
         display: flex;
         align-items: center;
@@ -640,6 +645,20 @@ function fmtSalary(n: number | null) {
           cursor: pointer;
           font-size: 13px;
         "
+        @click="setSelectedOnly(!selectedOnly)"
+      >
+        {{ selectedOnly ? 'Show all' : 'Show selected' }}
+      </button>
+      <button
+        style="
+          padding: 3px 10px;
+          border-radius: 4px;
+          border: 0.5px solid var(--color-border-info);
+          background: transparent;
+          color: var(--color-text-info);
+          cursor: pointer;
+          font-size: 13px;
+        "
       >
         Export
       </button>
@@ -664,7 +683,6 @@ function fmtSalary(n: number | null) {
       :data="selectionData"
       :columns="COLUMNS"
       :selectable="true"
-      @selection-change="selected = $event"
     >
       <template #cell-department="{ value }">
         <Badge :value="String(value)" :color-map="DEPT_COLORS" />

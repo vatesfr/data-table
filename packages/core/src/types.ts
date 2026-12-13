@@ -209,6 +209,10 @@ export interface DataTableLabels {
   /** Accessible name of a group chip's body, from the column's label */
   groupedBy: (column: string) => string
   clearAll: string
+  /** Active-bar chip shown while `filter.selectedOnly` lists only the selected rows */
+  selectedOnly: string
+  /** Title/aria-label of the selected-only chip's "×", which lists every row again */
+  showAllRows: string
   /** Title/aria-label for the button that clears the search input */
   clearSearch: string
   /** Digit-grouped count (`10,010`): the filter checklist's counts, and every built-in count label of the locale */

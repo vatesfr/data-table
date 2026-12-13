@@ -9,6 +9,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Added
 
+- **Review selected rows a search or filter hides**: `table.filter.setSelectedOnly(true)` (vanilla `setSelectedOnly`, `isSelectedOnly`, `onSelectedOnlyChange`) lists only the selected rows, for an app's "N selected" bar to call before a bulk action. Rows unticked meanwhile stay listed; a "Selected only" chip's × (named "Show all rows") lists every row again, as does any search, filter or view change and Clear all; search and filters are kept for when it ends. While it's on, `selection.rows` (and vanilla's `onSelectionChange`) includes the selected rows the filters hid, and vanilla's `getProcessedData()` returns the listed rows. Needs the state hook and `DataTableView`.
 - **Warning for two tables on one URL parameter**: when a second live table syncs its view to the same `paramName` (default `view`), the console warns that they will overwrite each other.
 - **Vanilla: search from outside the table**: `setSearchQuery(query)` sets the global search and keeps the rest of the view, instead of `setViewState({ ...getViewState(), searchQuery })`.
 - **Row density and header style tokens**: `--dt-cell-padding` sets cell padding (default `8px 12px`), and `--dt-header-background`, `--dt-header-color`, `--dt-header-font-weight` and `--dt-header-text-transform` style the header row; each defaults to today's look.
@@ -21,6 +22,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- ⚠️ **BREAKING:** `DataTableLabels` gains required `selectedOnly` and `showAllRows` labels (the selected-only chip and its ×), so a complete custom locale must add them; partial `labels` overrides are unaffected.
 - **A column's `width` is now a minimum**: it was only a hint, so when the columns didn't fit, a 160 px column could render ~98 px and wrap. A column now never renders narrower than its `width` (the table scrolls sideways instead) and may still grow with its content; lower a `width` that was set wider than wanted.
 - ⚠️ **BREAKING (Solid, React, Vue):** in `table.groupedData`, a group's `rows` is now the whole group on every page, and the new `pageRows` holds the part rendered on this page (`[]` when collapsed); `sampleRow` is removed. Iterate `pageRows` to render a page's rows, and read `rows[0]` instead of `sampleRow`.
 - ⚠️ **BREAKING:** **date group bucketers read the column's `parseDate`**: `bucketDatePart(part)` and `datePartGroup(part, missingLabel?)` no longer take a `parseDate` argument, so a custom date format is declared once, on the column. Drop the argument: `bucketDatePart('month', parseFr)` becomes `bucketDatePart('month')`, `datePartGroup('month', parseFr, 'None')` becomes `datePartGroup('month', 'None')`. A `groupValue` now also receives the column as its third argument. A custom `groupValue` on a date column must return ISO `YYYY-MM-DD` keys, whatever the column's `parseDate`: other keys no longer sort as dates.

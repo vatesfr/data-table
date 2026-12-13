@@ -4,6 +4,7 @@ import { mount } from '@vue/test-utils'
 import { useTableState } from '../useTableState'
 import DataTableViewRaw from '../DataTableView.vue'
 import type { ColumnDef } from '../types'
+import { LABELS_FR, type DataTableLabels } from '@vates/data-table-core'
 
 // vue-tsc can't carry the SFC's `generic="TRow extends object"` parameter through to
 // consumers, so cast once here rather than sprinkling `as any` through every test.
@@ -30,11 +31,17 @@ type Table = ReturnType<typeof useTableState<Row>>
 // Simulates a consumer that owns `useTableState` itself (for persistence, imperative
 // selection control, etc.) and renders the built-in UI via `DataTableView` instead of
 // `<DataTable>`.
-function mountView(options: { selectable?: boolean; attachToBody?: boolean } = {}) {
+function mountView(
+  options: {
+    selectable?: boolean
+    attachToBody?: boolean
+    labels?: Partial<DataTableLabels>
+  } = {},
+) {
   let table!: Table
   const Comp = defineComponent({
     setup() {
-      table = useTableState(ROWS, COLS)
+      table = useTableState(ROWS, COLS, { labels: options.labels })
       return () =>
         h(DataTableView, {
           table,
@@ -331,5 +338,56 @@ describe('DataTableView — group aggregates', () => {
     })
     expect(aggText()).toBe('')
     expect(slot).not.toHaveBeenCalled()
+  })
+
+  describe('selected only', () => {
+    const turnOn = async (table: Table) => {
+      table.selection.toggle(ROWS[1])
+      table.filter.setSelectedOnly(true)
+      await nextTick()
+    }
+
+    it('shows a localized chip whose × is named for listing every row', async () => {
+      const { table, wrapper } = mountView({ labels: LABELS_FR })
+      expect(wrapper.find('.dt-chip--selected-only').exists()).toBe(false)
+      await turnOn(table)
+      const chip = wrapper.find('.dt-chip--selected-only')
+      expect(chip.find('.dt-chip-body').text()).toBe('Sélection uniquement')
+      const x = chip.find('.dt-chip-x')
+      expect(x.attributes('title')).toBe('Afficher toutes les lignes')
+      expect(x.attributes('aria-label')).toBe('Afficher toutes les lignes')
+      wrapper.unmount()
+    })
+
+    it('its × turns it off and moves focus to the neighbour chip', async () => {
+      const { table, wrapper } = mountView({ attachToBody: true })
+      table.sort.toggle('score')
+      await turnOn(table)
+      await wrapper.find('.dt-chip--selected-only .dt-chip-x').trigger('click')
+      expect(table.filter.selectedOnly.value).toBe(false)
+      expect(document.activeElement?.getAttribute('aria-label')).toBe('Remove sort: Score')
+      wrapper.unmount()
+    })
+
+    it('its × moves focus to the search box when it was the only chip', async () => {
+      const { table, wrapper } = mountView({ attachToBody: true })
+      await turnOn(table)
+      await wrapper.find('.dt-chip--selected-only .dt-chip-x').trigger('click')
+      expect(document.activeElement).toBe(wrapper.find('.dt-search-input').element)
+      wrapper.unmount()
+    })
+
+    it('shows Clear all for selected only alone, and Clear all turns it off', async () => {
+      const { table, wrapper } = mountView()
+      const clearAll = () => wrapper.findAll('button').find((b) => b.text() === '× Clear all')
+      expect(clearAll()).toBeUndefined()
+      await turnOn(table)
+      expect(wrapper.findAll('tbody tr.dt-tr')).toHaveLength(1)
+      await clearAll()!.trigger('click')
+      expect(table.filter.selectedOnly.value).toBe(false)
+      expect(clearAll()).toBeUndefined()
+      expect(wrapper.findAll('tbody tr.dt-tr')).toHaveLength(2)
+      wrapper.unmount()
+    })
   })
 })

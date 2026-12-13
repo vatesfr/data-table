@@ -59,6 +59,7 @@ export function createDataTable<TRow extends object>(
   // A set, so listeners can be added after construction too
   const selectionChangeListeners = new Set<(rows: TRow[]) => void>()
   if (options.onSelectionChange) selectionChangeListeners.add(options.onSelectionChange)
+  const selectedOnlyListeners = new Set<(on: boolean) => void>()
 
   // Settable after construction; see docs/packages.md's "Vanilla package".
   const [selectable, setSelectable] = prop(options.selectable ?? false)
@@ -102,6 +103,16 @@ export function createDataTable<TRow extends object>(
       ),
     )
 
+    createEffect(
+      on(
+        table.filter.selectedOnly,
+        (selectedOnly) => {
+          for (const cb of selectedOnlyListeners) cb(selectedOnly)
+        },
+        { defer: true },
+      ),
+    )
+
     // `render()` makes its own root, which the outer `dispose` never reaches: dispose it too, or its listeners leak
     disposeView = render(
       () => (
@@ -138,6 +149,12 @@ export function createDataTable<TRow extends object>(
     setSelection: (rows: TRow[]) => table.selection.setAll(rows),
     clearSelection: () => table.selection.clear(),
     getProcessedData: () => [...table.processedData()],
+    setSelectedOnly: (on) => table.filter.setSelectedOnly(on),
+    isSelectedOnly: () => table.filter.selectedOnly(),
+    onSelectedOnlyChange: (cb) => {
+      selectedOnlyListeners.add(cb)
+      return () => selectedOnlyListeners.delete(cb)
+    },
     // Flat name, as vanilla flattens every namespaced group (docs/packages.md)
     focusRow: (row: TRow, options?: { focus?: boolean }) => table.focus.moveTo(row, options),
     clearAll: () => table.clearAll(),

@@ -4,6 +4,7 @@ import { render } from 'solid-js/web'
 import { createTableState } from '../createTableState'
 import { ActiveBar } from '../components/ActiveBar'
 import type { ColumnDef } from '../types'
+import { LABELS_FR, type DataTableLabels } from '@vates/data-table-core'
 
 interface Row {
   id: number
@@ -22,12 +23,12 @@ const ROWS: Row[] = [
   { id: 2, name: 'Bob', dept: 'HR', score: 60 },
 ]
 
-function mount() {
+function mount(labels?: Partial<DataTableLabels>) {
   const container = document.createElement('div')
   document.body.appendChild(container)
   let table!: ReturnType<typeof createTableState<Row>>
   const dispose = createRoot((d) => {
-    table = createTableState(ROWS, COLS)
+    table = createTableState(ROWS, COLS, { labels })
     render(
       () => (
         <ActiveBar
@@ -136,6 +137,46 @@ describe('ActiveBar — group count (U42)', () => {
     })
     expect(table.groupedData()).toHaveLength(2)
     expect(container.querySelector('.dt-stats')!.textContent).toContain('· 4 groups')
+    dispose()
+  })
+})
+
+describe('ActiveBar — selected-only chip', () => {
+  it('shows a localized chip whose × is named for listing every row', () => {
+    const { container, table, dispose } = mount(LABELS_FR)
+    expect(container.querySelector('.dt-chip--selected-only')).toBeNull()
+    table.selection.toggle(ROWS[0])
+    table.filter.setSelectedOnly(true)
+    const chip = container.querySelector('.dt-chip--selected-only')!
+    expect(chip.querySelector('.dt-chip-body')!.textContent).toBe('Sélection uniquement')
+    const x = chip.querySelector<HTMLButtonElement>('.dt-chip-x')!
+    expect(x.title).toBe('Afficher toutes les lignes')
+    expect(x.getAttribute('aria-label')).toBe('Afficher toutes les lignes')
+    dispose()
+  })
+
+  it('its × turns selected only off and moves focus to the neighbour chip', () => {
+    const { container, table, dispose } = mount()
+    table.sort.toggle('score')
+    table.selection.toggle(ROWS[0])
+    table.filter.setSelectedOnly(true)
+    container.querySelector<HTMLButtonElement>('.dt-chip--selected-only .dt-chip-x')!.click()
+    expect(table.filter.selectedOnly()).toBe(false)
+    expect(container.querySelector('.dt-chip--selected-only')).toBeNull()
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Remove sort: Score')
+    dispose()
+  })
+
+  it('its × moves focus to the search box when it was the only chip', () => {
+    const { container, table, dispose } = mount()
+    container.classList.add('dt')
+    const search = document.createElement('input')
+    search.className = 'dt-search-input'
+    container.prepend(search)
+    table.selection.toggle(ROWS[0])
+    table.filter.setSelectedOnly(true)
+    container.querySelector<HTMLButtonElement>('.dt-chip--selected-only .dt-chip-x')!.click()
+    expect(document.activeElement).toBe(search)
     dispose()
   })
 })

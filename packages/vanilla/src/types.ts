@@ -85,9 +85,18 @@ export interface DataTableInstance<TRow extends object = Record<string, unknown>
   clearSelection(): void
   /**
    * Rows after search, filters and sort, before grouping and pagination (`table.processedData`
-   * elsewhere), e.g. for prev/next-row navigation.
+   * elsewhere), e.g. for prev/next-row navigation; the listed rows while `isSelectedOnly()`.
    */
   getProcessedData(): TRow[]
+  /**
+   * Lists only the selected rows, skipping search and filters (kept for later), e.g. to review
+   * them before a bulk action (`table.filter.setSelectedOnly` elsewhere). Rows unticked meanwhile
+   * stay listed; any search, filter or view change turns it off. No-op with no selected row in the data.
+   */
+  setSelectedOnly(on: boolean): void
+  isSelectedOnly(): boolean
+  /** Fires when selected only turns on or off, from any cause. Returns an unsubscribe function. */
+  onSelectedOnlyChange(cb: (on: boolean) => void): () => void
   /**
    * Reveals `row` from outside the table: expands its groups, jumps to its page and makes it the
    * roving-tabindex row, so the next Tab or arrow key lands there. Moves DOM focus only with

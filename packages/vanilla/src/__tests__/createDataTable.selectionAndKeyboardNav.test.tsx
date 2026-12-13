@@ -685,3 +685,61 @@ describe('createDataTable — keyboard navigation with grouping', () => {
 // by re-querying a fresh header reference after the collapse instead of chaining off
 // `document.activeElement`, so the actual collapse/expand and arrow-nav-skips-collapsed-rows
 // behavior is still verified — only the "focus survives the toggle" expectation was dropped.
+
+describe('createDataTable — selected only', () => {
+  // Alice and Bob selected, a search hiding Bob
+  const setup = (onSelectionChange?: (rows: Row[]) => void) => {
+    const { container, table } = mount({ selectable: true, onSelectionChange })
+    table.setSelection([ROWS[0], ROWS[1]])
+    table.setSearchQuery('ali')
+    return { container, table }
+  }
+
+  it('lists the selected rows a search hides, and isSelectedOnly reflects it', () => {
+    const { table } = setup()
+    expect(table.getProcessedData()).toEqual([ROWS[0]])
+    expect(table.isSelectedOnly()).toBe(false)
+    table.setSelectedOnly(true)
+    expect(table.isSelectedOnly()).toBe(true)
+    expect(table.getProcessedData()).toEqual([ROWS[0], ROWS[1]])
+    table.setSelectedOnly(false)
+    expect(table.getProcessedData()).toEqual([ROWS[0]])
+  })
+
+  it('onSelectedOnlyChange fires on each change, from the chip × and clearAll too, not on no-ops', () => {
+    const { container, table } = setup()
+    const listener = vi.fn()
+    table.onSelectedOnlyChange(listener)
+    table.setSelectedOnly(false)
+    table.setSelectedOnly(true)
+    table.setSelectedOnly(true)
+    expect(listener.mock.calls).toEqual([[true]])
+    click(container.querySelector('.dt-chip--selected-only .dt-chip-x')!)
+    table.setSelectedOnly(true)
+    table.clearAll()
+    expect(listener.mock.calls).toEqual([[true], [false], [true], [false]])
+    table.clearSelection()
+    table.setSelectedOnly(true)
+    expect(listener).toHaveBeenCalledTimes(4)
+  })
+
+  it('onSelectedOnlyChange returns an unsubscribe function', () => {
+    const { table } = setup()
+    const listener = vi.fn()
+    const unsubscribe = table.onSelectedOnlyChange(listener)
+    table.setSelectedOnly(true)
+    unsubscribe()
+    table.setSelectedOnly(false)
+    expect(listener).toHaveBeenCalledTimes(1)
+  })
+
+  it('onSelectionChange gets the rows shown, hidden selected ones included while on', () => {
+    const onSelectionChange = vi.fn()
+    const { table } = setup(onSelectionChange)
+    expect(onSelectionChange).toHaveBeenLastCalledWith([ROWS[0]])
+    table.setSelectedOnly(true)
+    expect(onSelectionChange).toHaveBeenLastCalledWith([ROWS[0], ROWS[1]])
+    table.setSelectedOnly(false)
+    expect(onSelectionChange).toHaveBeenLastCalledWith([ROWS[0]])
+  })
+})

@@ -33,7 +33,7 @@ When `processedData` is empty, the body renders one full-width row instead of no
 - Search and filters match nothing: `noMatchingRows` plus a button (`clearSearchAndFilters`, styled like Clear all) running `filter.clear()` and `search.setQuery('')`. Sorts, groups and columns are kept — they never hide rows.
 - Left-aligned, not centered: the row spans every column, so on a phone a centered message lands outside the table's scrolled-to-left viewport.
 
-- **Clear all** returns to `initialViewState`'s sorts, filters, groups and search (keeping columns and page size), so it shows only while `getViewState()` holds one of those (core `isViewClearable`): not on first load.
+- **Clear all** returns to `initialViewState`'s sorts, filters, groups and search (keeping columns and page size), so it shows only while `getViewState()` holds one of those (core `isViewClearable`) or `filter.selectedOnly` is on (not in the view state): not on first load.
 - Clear all, the empty body's button and the search box's × unmount once they act; each adapter's `focusSearch` then moves focus to the search box (the first toolbar button when `showSearch` is off) so it never drops to `<body>`. Solid's takes the `.dt` root looked up before clearing, since Solid detaches the button synchronously.
 
 ## Hiding toolbar controls that have nothing to act on (GitHub issue #25)
@@ -66,6 +66,8 @@ Previously a chip's body (the label/icon text) was inert — only its `×` did a
 - **Group chip** → opens the Group dropdown and focuses that entry's row. There's no single obvious inline toggle for a group entry the way direction is for sort, so getting straight to it (ready to reorder/remove) is the most useful available action.
 - **Filter chip** (both the checklist-values chip and the range chip) → opens the Filter dropdown with that column selected, and focuses its button in the left pane. It selects the column by state, before the panel first renders, and clears the column search and expands the column's category, so neither hides it.
 - Styling: a chip is no longer one bordered/padded pill-shaped element — the border/background/padding moved onto the body and `×` individually, each keeping only its own outer corner rounded and sharing a border between them (mirroring the toolbar's grouped-clear-button seam trick), so the pair still reads as one pill. This also makes chips keyboard-reachable for the first time (real `<button>`s are native Tab stops) — previously the whole chip was a plain, inert element apart from its `×`.
+
+- **Selected-only chip** (`dt-chip--filter dt-chip--selected-only`, after the filter chips) → its body is a plain `<span>`, not a button: there's no dropdown or setting for it to open, and a button doing nothing would be a dead Tab stop. `span.dt-chip-body` keeps the button bodies' box. Its `×` is named `showAllRows`, not `clearColumnFilter`: it lists every row again rather than clearing a filter.
 
 - **A chip's `×`** removes it and moves focus to the next chip's `×`, else the previous one's, else the search box (U30), so a keyboard user can clear chips one Enter at a time. All three adapters focus core's `chipRemovalFocusTarget(x)` _before_ removing: the target outlives the removal, so no render timing is involved.
 

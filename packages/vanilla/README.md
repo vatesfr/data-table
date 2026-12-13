@@ -382,6 +382,14 @@ const table = createDataTable(container, {
 
 With `getRowId` set, a selected id is remapped to its fresh object reference whenever `setData` is called, and dropped if the id no longer exists. Omit it to keep the default object-identity behavior exactly as above.
 
+A search or filter can hide selected rows. To let the user review them before a bulk action, call `table.setSelectedOnly(true)` from your own "N selected" bar: it lists only the selected rows (rows unticked meanwhile stay listed), with a "Selected only" chip whose × lists every row again. Any search, filter or view change turns it off; `onSelectedOnlyChange` tells your bar. Count and act on `getSelection()`, which includes hidden rows.
+
+```ts
+const toggle = document.querySelector('#show-selected')!
+toggle.onclick = () => table.setSelectedOnly(!table.isSelectedOnly())
+table.onSelectedOnlyChange((on) => (toggle.textContent = on ? 'Show all' : 'Show selected'))
+```
+
 ## Row click
 
 ▶ [Try it in the demo](https://vatesfr.github.io/data-table/vanilla/#row-click)
@@ -462,6 +470,9 @@ interface ColumnDef<TRow extends object> {
 | `setSelection(rows: TRow[])`                | Replaces the selection outright — e.g. to pre-select rows on load                          |
 | `clearSelection()`                          | Empties the selection — e.g. to wire an external "Clear selection" button                  |
 | `getProcessedData()`                        | Current rows after search/filters/sort, before grouping/pagination                         |
+| `setSelectedOnly(on: boolean)`              | Lists only the selected rows (see Row selection); any search/filter/view change ends it    |
+| `isSelectedOnly()`                          | Whether only the selected rows are listed                                                  |
+| `onSelectedOnlyChange(cb)`                  | Subscribes to selected-only turning on or off; returns an unsubscribe function             |
 | `clearAll()`                                | Resets search/filters/sort/group/page to `initialViewState`, keeping columns and page size |
 | `setSelectable(value: boolean)`             | Toggles whether rows show selection checkboxes after construction                          |
 | `setShowSearch(value: boolean)`             | Shows/hides the toolbar's search box after construction                                    |

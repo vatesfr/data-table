@@ -54,6 +54,7 @@ What people do with a table built on this library, end to end — the yardstick 
 2. Select all from the header: what "all" covers (page, filtered rows) is clear.
 3. Change the sort and page: the selection is kept and the app's "N selected" bar agrees.
 4. In `#row-click`, click a row: the app reacts; clicking a checkbox or control inside a row doesn't count as a row click.
+5. With a search hiding some selected rows, "Show selected" in the app's bar lists every selected row under a "Selected only" chip; unticking one keeps it listed; the chip's × returns to the searched view.
 
 **Edges**: selecting inside a collapsed group (group checkbox); a filter hiding selected rows.
 

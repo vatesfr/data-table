@@ -1664,6 +1664,17 @@ export function getSelectedRows<TRow>(
   return rows.filter((r) => ids.has(getRowId(r)))
 }
 
+// `filter.selectedOnly`'s listed rows: those of `sortedRows` in the snapshot taken when it was
+// turned on (so unticked rows stay listed) or selected since.
+export function selectedOnlyRows<TRow>(
+  sortedRows: TRow[],
+  snapshot: Set<TRow>,
+  selection: Set<TRow>,
+  getRowId?: GetRowId<TRow>,
+): TRow[] {
+  return getSelectedRows(sortedRows, new Set([...snapshot, ...selection]), getRowId)
+}
+
 export function toggleRowInSelection<TRow>(
   selection: Set<TRow>,
   row: TRow,
