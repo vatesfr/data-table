@@ -27,7 +27,6 @@ What `demo/showcase` pages wanted and the public API couldn't give. Each page ma
 - **B39 · low · M** — no public per-value counts under the current search and filters, for an app's own facet chips. Page: catalog.
 - **B41 · low · L** — the toolbar can't render without the table body, so a headless view (cards) can't reuse the Sort/Filter controls. Page: catalog.
 - **B42 · medium · S** — no public way to compare two views; telling which saved view is active means serializing `getViewState()` with sorted keys. Pages: users, logs.
-- **B43 · high · M** — each column header is two Tab stops (sort, menu): from the search box, 19 Tabs reach the first row of a 9-column table. Page: users (a "Jump to rows" link with `focus.moveTo`).
 
 ## Declined
 

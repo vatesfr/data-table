@@ -318,6 +318,76 @@ describe('HeaderMenu', () => {
   })
 })
 
+describe('HeaderMenu — header Tab stop', () => {
+  const tabStops = (c: HTMLElement) =>
+    [...c.querySelectorAll<HTMLElement>('thead :is(button, input, a[href], [tabindex])')].filter(
+      (el) => el.tabIndex === 0,
+    )
+
+  it('stays on ▾ after Escape', async () => {
+    const { el, trigger, unmount } = mountView()
+    trigger('Dept')!.click()
+    await tick()
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    )
+    await tick()
+    expect(document.activeElement).toBe(trigger('Dept'))
+    expect(tabStops(el)).toEqual([trigger('Dept')])
+    unmount()
+  })
+
+  it('moves to the ▾ taking the place of a hidden or grouped column', async () => {
+    const { el, trigger, item, unmount } = mountView()
+    trigger('Name')!.click()
+    await tick()
+    item('Hide column').click()
+    await tick()
+    expect(document.activeElement).toBe(trigger('Dept'))
+    expect(tabStops(el)).toEqual([trigger('Dept')])
+    trigger('Dept')!.click()
+    await tick()
+    item('Group by this column').click()
+    await tick()
+    expect(document.activeElement).toBe(trigger('Score'))
+    expect(tabStops(el)).toEqual([trigger('Score')])
+    unmount()
+  })
+
+  it('moves to the new last ▾ when the last column is hidden', async () => {
+    const { el, trigger, item, unmount } = mountView()
+    trigger('Score')!.click()
+    await tick()
+    item('Hide column').click()
+    await tick()
+    expect(document.activeElement).toBe(trigger('Dept'))
+    expect(tabStops(el)).toEqual([trigger('Dept')])
+    unmount()
+  })
+
+  it('stays on ▾ when its menu closes on an outside mousedown, focus having been inside', async () => {
+    const { el, trigger, menu, unmount } = mountView()
+    trigger('Dept')!.click()
+    await tick()
+    expect(menu()!.contains(document.activeElement)).toBe(true)
+    document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+    await tick()
+    expect(menu()).toBeNull()
+    expect(tabStops(el)).toEqual([trigger('Dept')])
+    unmount()
+  })
+
+  it("goes back to the first stop when the stop's column is hidden elsewhere", async () => {
+    const { el, table, trigger, unmount } = mountView()
+    trigger('Dept')!.focus()
+    trigger('Dept')!.blur()
+    table.columns.toggleVisibility('dept')
+    await tick()
+    expect(tabStops(el)).toEqual([el.querySelector('button.dt-th-sort')])
+    unmount()
+  })
+})
+
 describe('HeaderMenu — narrow screen', () => {
   let restore: () => void
   beforeEach(() => {

@@ -432,6 +432,14 @@ describe('createDataTable — keyboard navigation', () => {
     for (const row of rest) expect(row.getAttribute('tabindex')).toBe('-1')
   })
 
+  it('makes the header row one Tab stop, on the first sort button', () => {
+    const { container } = mount({ selectable: true })
+    const stops = [...container.querySelectorAll<HTMLElement>('thead button, thead input')].filter(
+      (el) => el.tabIndex === 0,
+    )
+    expect(stops).toEqual([container.querySelector('thead button.dt-th-sort')])
+  })
+
   it('excludes the row checkbox from the tab sequence', () => {
     const { container } = mount({ selectable: true })
     const checkbox = container.querySelector('.dt-tr input[type="checkbox"]')!

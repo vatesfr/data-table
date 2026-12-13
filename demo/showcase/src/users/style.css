@@ -126,15 +126,6 @@ body {
   position: relative;
 }
 
-/* Skip link: only shown while focused */
-.skip:not(:focus) {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-
 .views-menu {
   position: absolute;
   z-index: 10;

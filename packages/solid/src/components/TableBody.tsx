@@ -6,6 +6,7 @@ import {
   createMemo,
   createSignal,
   onCleanup,
+  onMount,
   type JSXElement,
 } from 'solid-js'
 import {
@@ -16,6 +17,7 @@ import {
   computeAggregate,
   formatAggregate,
   trackWrapWidth,
+  rovingHeaderRow,
   getSortIcon,
   getSortIndex,
   isGroupCollapsed,
@@ -208,6 +210,8 @@ export function TableBody<TRow extends object>(props: TableBodyProps<TRow>) {
     }
     return null
   }
+  // Not in the <tr>'s ref: it runs before the header cells are inserted
+  onMount(() => onCleanup(rovingHeaderRow(headerRow!)))
 
   const headerSorts = createMemo(() =>
     table.sort.entries().filter((s) => table.columns.active().some((c) => c.key === s.key)),

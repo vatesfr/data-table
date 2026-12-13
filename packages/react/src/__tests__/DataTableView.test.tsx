@@ -1,5 +1,5 @@
-import { describe, it, expect, afterEach } from 'vitest'
-import { useState } from 'react'
+import { describe, it, expect, afterEach, vi } from 'vitest'
+import { StrictMode, useState } from 'react'
 import { render, cleanup, act } from '@testing-library/react'
 import { useTableState } from '../useTableState'
 import { DataTableView } from '../DataTableView'
@@ -251,5 +251,89 @@ describe('DataTableView', () => {
       expect(clearAll()).toBeNull()
       expect(getAllByRole('row')).toHaveLength(3)
     })
+  })
+})
+
+describe('DataTableView — header row Tab stop', () => {
+  interface Row3 extends Row {
+    dept: string
+  }
+  const COLS3: ColumnDef<Row3>[] = [
+    { key: 'name', label: 'Name' },
+    { key: 'dept', label: 'Dept', sortable: false },
+    { key: 'score', label: 'Score', type: 'number' },
+  ]
+  const ROWS3: Row3[] = ROWS.map((r) => ({ ...r, dept: 'Eng' }))
+  function Harness3({
+    onReady = () => {},
+  }: {
+    onReady?: (table: ReturnType<typeof useTableState<Row3>>) => void
+  }) {
+    const table = useTableState(ROWS3, COLS3)
+    onReady(table)
+    return <DataTableView table={table} data={ROWS3} columns={COLS3} selectable />
+  }
+  const tick = () => act(() => Promise.resolve())
+  const tabStops = (c: HTMLElement) =>
+    [...c.querySelectorAll<HTMLElement>('thead :is(button, input, a[href], [tabindex])')].filter(
+      (el) => el.tabIndex === 0,
+    )
+  const sortOf = (c: HTMLElement, key: string) =>
+    c.querySelector<HTMLElement>(`th[data-col-key="${key}"] button.dt-th-sort`)!
+  const menuOf = (c: HTMLElement, key: string) =>
+    c.querySelector<HTMLElement>(`th[data-col-key="${key}"] [data-col-menu]`)!
+  const press = (el: HTMLElement, key: string) =>
+    el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+
+  it('is one Tab stop, on the first sort button', () => {
+    const { container } = render(<Harness3 />)
+    expect(tabStops(container)).toEqual([sortOf(container, 'name')])
+  })
+
+  it('moves with ArrowRight, Home and End', () => {
+    const { container } = render(<Harness3 />)
+    press(sortOf(container, 'name'), 'ArrowRight')
+    expect(document.activeElement).toBe(menuOf(container, 'name'))
+    // The non-sortable Dept label is skipped
+    press(menuOf(container, 'name'), 'ArrowRight')
+    expect(document.activeElement).toBe(menuOf(container, 'dept'))
+    press(menuOf(container, 'dept'), 'Home')
+    expect(document.activeElement).toBe(container.querySelector('thead .dt-check-cell > input'))
+    press(document.activeElement as HTMLElement, 'End')
+    expect(document.activeElement).toBe(menuOf(container, 'score'))
+    expect(tabStops(container)).toEqual([menuOf(container, 'score')])
+  })
+
+  it('follows a moved column', async () => {
+    let table!: ReturnType<typeof useTableState<Row3>>
+    const { container } = render(<Harness3 onReady={(t) => (table = t)} />)
+    sortOf(container, 'score').focus()
+    act(() => table.columns.move('score', 'name'))
+    await tick()
+    expect(tabStops(container)).toEqual([sortOf(container, 'score')])
+    // The arrows follow the new order
+    press(sortOf(container, 'score'), 'ArrowLeft')
+    expect(document.activeElement).toBe(container.querySelector('thead .dt-check-cell > input'))
+    press(menuOf(container, 'score'), 'ArrowRight')
+    expect(document.activeElement).toBe(sortOf(container, 'name'))
+  })
+
+  it('moves one item per ArrowRight under StrictMode, and stops on unmount', () => {
+    const { container, unmount } = render(
+      <StrictMode>
+        <Harness3 />
+      </StrictMode>,
+    )
+    // A listener leaked by the first effect run would focus the same item a second time
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+    press(sortOf(container, 'name'), 'ArrowRight')
+    expect(focus).toHaveBeenCalledTimes(1)
+    focus.mockRestore()
+    expect(document.activeElement).toBe(menuOf(container, 'name'))
+    const menu = menuOf(container, 'name')
+    const next = menuOf(container, 'dept')
+    unmount()
+    press(menu, 'ArrowRight')
+    expect(next.tabIndex).toBe(-1)
   })
 })

@@ -71,6 +71,7 @@ What people do with a table built on this library, end to end — the yardstick 
 3. Space selects, Shift+↑/↓ extends; Enter on a group header collapses it, on a row (`#row-click`) clicks it.
 4. Reach the active-bar chips and remove one; focus lands somewhere sensible.
 5. Reorder a column from the Columns dropdown with Alt+↑/↓.
+6. Tab from Search to the header row: one stop, the first sort button; ←/→/Home/End move between its buttons, Enter sorts, Esc from a ▾ menu comes back to its ▾; Tab goes on to the rows, Shift+Tab back to the last header button.
 
 **Edges**: focus after a dropdown closes, a chip is removed, a group collapses over the focused row, or a page changes.
 
@@ -115,7 +116,7 @@ What people do with a table built on this library, end to end — the yardstick 
 2. Sort from the Sort dropdown (no shift-click on a phone).
 3. Scroll the table sideways inside its own area, not the page.
 4. Select a few rows by tapping.
-5. Scroll sideways to the figures: the pinned Name column stays in view, so each figure keeps its row's name.
+5. Scroll sideways to the figures: the pinned Name column stays in view, so each figure keeps its row's name; a header button reached with ←/→ (a tablet's keyboard) isn't hidden under it.
 
 **Edges**: a 320 px screen with a `toolbarEnd`; touch targets on checkboxes, chips' ×, pagination; dropdowns near the screen edge; a longer locale (DE, FR) still fitting the toolbar.
 

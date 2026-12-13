@@ -845,3 +845,69 @@ describe('TableBody — focus.moveTo', () => {
     dispose()
   })
 })
+
+describe('TableBody — header row Tab stop', () => {
+  const cols: ColumnDef<Row>[] = [
+    { key: 'name', label: 'Name' },
+    { key: 'dept', label: 'Dept', sortable: false },
+    { key: 'score', label: 'Score', type: 'number' },
+  ]
+  const tick = () => Promise.resolve()
+  const tabStops = (c: HTMLElement) =>
+    [...c.querySelectorAll<HTMLElement>('thead :is(button, input, a[href], [tabindex])')].filter(
+      (el) => el.tabIndex === 0,
+    )
+  const sortOf = (c: HTMLElement, key: string) =>
+    c.querySelector<HTMLElement>(`th[data-col-key="${key}"] button.dt-th-sort`)!
+  const menuOf = (c: HTMLElement, key: string) =>
+    c.querySelector<HTMLElement>(`th[data-col-key="${key}"] [data-col-menu]`)!
+  const press = (el: HTMLElement, key: string) =>
+    el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+
+  it('is one Tab stop, on the first sort button', () => {
+    const { container, dispose } = mount({ selectable: true, columns: cols })
+    expect(tabStops(container)).toEqual([sortOf(container, 'name')])
+    dispose()
+  })
+
+  it('moves with ArrowRight, Home and End', () => {
+    const { container, dispose } = mount({ selectable: true, columns: cols })
+    press(sortOf(container, 'name'), 'ArrowRight')
+    expect(document.activeElement).toBe(menuOf(container, 'name'))
+    // The non-sortable Dept label is skipped
+    press(menuOf(container, 'name'), 'ArrowRight')
+    expect(document.activeElement).toBe(menuOf(container, 'dept'))
+    press(menuOf(container, 'dept'), 'Home')
+    expect(document.activeElement).toBe(container.querySelector('thead .dt-check-cell > input'))
+    press(document.activeElement as HTMLElement, 'End')
+    expect(document.activeElement).toBe(menuOf(container, 'score'))
+    expect(tabStops(container)).toEqual([menuOf(container, 'score')])
+    dispose()
+  })
+
+  it('follows a moved column', async () => {
+    const { container, table, dispose } = mount({ selectable: true, columns: cols })
+    sortOf(container, 'score').focus()
+    table.columns.move('score', 'name')
+    await tick()
+    expect(tabStops(container)).toEqual([sortOf(container, 'score')])
+    // The arrows follow the new order
+    press(sortOf(container, 'score'), 'ArrowLeft')
+    expect(document.activeElement).toBe(container.querySelector('thead .dt-check-cell > input'))
+    press(menuOf(container, 'score'), 'ArrowRight')
+    expect(document.activeElement).toBe(sortOf(container, 'name'))
+    dispose()
+  })
+
+  it('keeps the same column and part when the columns are replaced', async () => {
+    const { container, table, dispose } = mount({ columns: cols })
+    const old = menuOf(container, 'score')
+    old.focus()
+    table.columns.set(cols.map((c) => ({ ...c })))
+    await tick()
+    // New nodes: only the remembered key and part can give the stop back
+    expect(menuOf(container, 'score')).not.toBe(old)
+    expect(tabStops(container)).toEqual([menuOf(container, 'score')])
+    dispose()
+  })
+})

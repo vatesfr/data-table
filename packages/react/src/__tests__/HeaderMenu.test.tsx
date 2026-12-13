@@ -263,6 +263,61 @@ describe('HeaderMenu', () => {
   })
 })
 
+describe('HeaderMenu — header Tab stop', () => {
+  const tabStops = (c: HTMLElement) =>
+    [...c.querySelectorAll<HTMLElement>('thead :is(button, input, a[href], [tabindex])')].filter(
+      (el) => el.tabIndex === 0,
+    )
+
+  it('stays on ▾ after Escape', async () => {
+    const { container, trigger, click } = mount()
+    await click(trigger('Dept')!)
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    await tick()
+    expect(document.activeElement).toBe(trigger('Dept'))
+    expect(tabStops(container)).toEqual([trigger('Dept')])
+  })
+
+  it('moves to the ▾ taking the place of a hidden or grouped column', async () => {
+    const { container, trigger, item, click } = mount()
+    await click(trigger('Name')!)
+    await click(item('Hide column'))
+    expect(document.activeElement).toBe(trigger('Dept'))
+    expect(tabStops(container)).toEqual([trigger('Dept')])
+    await click(trigger('Dept')!)
+    await click(item('Group by this column'))
+    expect(document.activeElement).toBe(trigger('Score'))
+    expect(tabStops(container)).toEqual([trigger('Score')])
+  })
+
+  it('moves to the new last ▾ when the last column is hidden', async () => {
+    const { container, trigger, item, click } = mount()
+    await click(trigger('Score')!)
+    await click(item('Hide column'))
+    expect(document.activeElement).toBe(trigger('Dept'))
+    expect(tabStops(container)).toEqual([trigger('Dept')])
+  })
+
+  it('stays on ▾ when its menu closes on an outside mousedown, focus having been inside', async () => {
+    const { container, trigger, menu, click } = mount()
+    await click(trigger('Dept')!)
+    expect(menu()!.contains(document.activeElement)).toBe(true)
+    fireEvent.mouseDown(document.body)
+    await tick()
+    expect(menu()).toBeNull()
+    expect(tabStops(container)).toEqual([trigger('Dept')])
+  })
+
+  it("goes back to the first stop when the stop's column is hidden elsewhere", async () => {
+    const { container, table, trigger } = mount()
+    trigger('Dept')!.focus()
+    trigger('Dept')!.blur()
+    act(() => table().columns.toggleVisibility('dept'))
+    await tick()
+    expect(tabStops(container)).toEqual([container.querySelector('button.dt-th-sort')])
+  })
+})
+
 describe('HeaderMenu — narrow screen', () => {
   let restore: () => void
   beforeEach(() => {
