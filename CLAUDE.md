@@ -119,7 +119,7 @@ Load-bearing: the core public/internal split above (enforced by ESLint for demos
 
 After making changes:
 
-1. Update or add tests to cover the change. Run the single-package or single-file test command while iterating, then `npm run check` once at the end; report actual results, not assumptions. Never skip, disable or weaken tests or assertions to get green, and never bypass hooks (`--no-verify`) — report the failure instead.
+1. Update or add tests to cover the change; see each new test fail by breaking the code it covers (one that can't fail proves nothing). Run the single-package or single-file test command while iterating, then `npm run check` once at the end; report actual results, not assumptions. Never skip, disable or weaken tests or assertions to get green, and never bypass hooks (`--no-verify`) — report the failure instead.
 2. Update the demos (`demo/react`, `demo/vue`, `demo/solid`, `demo/vanilla`) to showcase a new feature where applicable.
 3. Update affected docs (see Where things belong) and `CHANGELOG.md` under `## [Unreleased]` in [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) format, in the same commit as the code; a speedup that fixes no defect goes under Changed (Keep a Changelog has no Performance section). Entries are for consumers: the visible effect (and, for a breaking one, listed first as "⚠️ **BREAKING:**", how to migrate), adapters named only when not all are affected, no core internals, `U<n>`/`B<n>` ids or implementation detail.
 4. Record what was surprising, misleading or broken, and its fix: as a comment or test when tied to specific code, otherwise in `docs/pitfalls.md`; machine-specific ones in Claude's memory. Symptom first (exact error text), then cause and fix. Delete entries once obsolete.
