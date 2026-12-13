@@ -14,7 +14,7 @@ Each adapter's own cell/group-header rendering (React `cellValue()`, Vue `cellTe
 
 ## Width
 
-- `width` is a minimum: the header cell gets it as both `width` and `min-width`, since under automatic table layout `width` alone is a hint that columns summing past the scroll area shrink below (a 160 px column rendered ~98 px). The column can still grow with its content; the table scrolls sideways instead of squeezing it. Proven in Chromium by `e2e/b49-column-width-min.spec.ts`.
+- `width` is a minimum: the header cell (not the body cells: the column follows it) gets it as both `width` and `min-width`, since under automatic table layout `width` alone is a hint that columns summing past the scroll area shrink below (a 160 px column rendered ~98 px). The column can still grow with its content; the table scrolls sideways instead of squeezing it. Proven in Chromium by `e2e/b49-column-width-min.spec.ts`.
 
 ## CSS hook
 
