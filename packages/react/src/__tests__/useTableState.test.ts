@@ -1542,17 +1542,45 @@ describe('useTableState — filter.selectedOnly', () => {
 
   // Values of `table.filter`; every other key is an edit that must turn selected only off
   const FILTER_READS = ['include', 'exclude', 'ranges', 'modes', 'activeCount', 'selectedOnly']
-  const FILTER_EDITS: Record<string, (t: Table) => void> = {
-    setMode: (t) => t.filter.setMode('name', 'and'),
-    toggleAll: (t) => t.filter.toggleAll('score', ['90', '60']),
-    setValues: (t) => t.filter.setValues('score', ['90'], true),
-    cycleValue: (t) => t.filter.cycleValue('score', '90'),
-    clearExcludeValues: (t) => t.filter.clearExcludeValues('name', ['Alice']),
-    setExcludeValues: (t) => t.filter.setExcludeValues('score', ['90'], true),
-    toggleExcludeAll: (t) => t.filter.toggleExcludeAll('score', ['90', '60']),
-    setRange: (t) => t.filter.setRange('score', 'min', '70'),
-    clearColumn: (t) => t.filter.clearColumn('score'),
-    clear: (t) => t.filter.clear(),
+  // Each edit, and a check that it applied, from a score ≥ 65 range and Alice excluded
+  const FILTER_EDITS: Record<string, [(t: Table) => void, (t: Table) => void]> = {
+    setMode: [
+      (t) => t.filter.setMode('name', 'and'),
+      (t) => expect(t.filter.modes.name).toBe('and'),
+    ],
+    toggleAll: [
+      (t) => t.filter.toggleAll('score', ['90', '60']),
+      (t) => expect(t.filter.include.score).toEqual(new Set(['90', '60'])),
+    ],
+    setValues: [
+      (t) => t.filter.setValues('score', ['90'], true),
+      (t) => expect(t.filter.include.score).toEqual(new Set(['90'])),
+    ],
+    cycleValue: [
+      (t) => t.filter.cycleValue('score', '90'),
+      (t) => expect(t.filter.include.score).toEqual(new Set(['90'])),
+    ],
+    clearExcludeValues: [
+      (t) => t.filter.clearExcludeValues('name', ['Alice']),
+      (t) => expect(t.filter.exclude.name ?? new Set()).toEqual(new Set()),
+    ],
+    setExcludeValues: [
+      (t) => t.filter.setExcludeValues('score', ['90'], true),
+      (t) => expect(t.filter.exclude.score).toEqual(new Set(['90'])),
+    ],
+    toggleExcludeAll: [
+      (t) => t.filter.toggleExcludeAll('score', ['90', '60']),
+      (t) => expect(t.filter.exclude.score).toEqual(new Set(['90', '60'])),
+    ],
+    setRange: [
+      (t) => t.filter.setRange('score', 'min', '70'),
+      (t) => expect(t.filter.ranges.score).toEqual({ min: '70', max: '' }),
+    ],
+    clearColumn: [
+      (t) => t.filter.clearColumn('score'),
+      (t) => expect(t.filter.activeCount).toBe(1), // Alice's exclusion left
+    ],
+    clear: [(t) => t.filter.clear(), (t) => expect(t.filter.activeCount).toBe(0)],
   }
 
   it('lists every filter edit below', () => {
@@ -1565,14 +1593,13 @@ describe('useTableState — filter.selectedOnly', () => {
 
   it.each(Object.entries(FILTER_EDITS))(
     'filter.%s turns it off and applies its edit',
-    (_, edit) => {
+    (_, [edit, applied]) => {
       const { result } = setup()
       act(() => result.current.filter.setExcludeValues('name', ['Alice'], true))
       act(() => result.current.filter.setSelectedOnly(true))
-      const before = result.current.getViewState()
       act(() => edit(result.current))
       expect(result.current.filter.selectedOnly).toBe(false)
-      expect(result.current.getViewState()).not.toEqual(before)
+      applied(result.current)
     },
   )
 
