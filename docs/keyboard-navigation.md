@@ -1,6 +1,6 @@
 # Keyboard navigation
 
-Rows use a **roving tabindex**: exactly one item — a data row _or a group header's toggle button_ — is a Tab stop at a time (`tabIndex`/`tabindex` `0`, the rest `-1`), arrow keys move it. This only covers the table body; toolbar buttons, dropdowns, and filter checkboxes are already native focusable elements and needed no changes.
+Rows use a **roving tabindex**: exactly one item — a data row _or a group header's toggle button_ — is a Tab stop at a time (`tabIndex`/`tabindex` `0`, the rest `-1`), arrow keys move it. The header row is one more roving Tab stop (see [Header row](#header-row)); toolbar buttons, dropdowns, and filter checkboxes are native focusable elements.
 
 - **`getVisibleRows(groups, collapsedGroups, defaultCollapsed)`** (core) flattens `groupData`'s result into a `VisibleItem<TRow>[]` sequence — `{ kind: 'row', row, groupKey }` or `{ kind: 'group', key }` — in display order: a group header for every group (even a collapsed one, so it stays reachable to re-expand), followed by its rows unless it's collapsed. This is the Up/Down/Home/End order: a collapsed group's rows are not valid arrow-key targets, but its header always is, and expanding/collapsing a group changes what else is reachable. Called with the _full_ grouped data (see [Pagination](pagination.md)), not just the current page's slice. `isSameVisibleItem(a, b)` (core) compares two items — rows by object identity, groups by key — and `indexOfVisibleItem(items, target)` finds `target`'s index (or `-1`), used everywhere a stored focus target needs to be relocated inside a freshly-computed sequence.
 - Each adapter derives `navigableItems` from `getVisibleRows`'s result by filtering out row items when the table isn't otherwise interactive: `items.filter(item => item.kind === 'group' || rowNavEnabled)` where `rowNavEnabled = selectable || !!onRowClick`. Group headers are **never** filtered out this way — collapsing a group is already a plain click away regardless of `selectable`/`onRowClick`, so a header is always a valid Tab stop whenever grouping is active, even in an otherwise display-only table.
@@ -33,8 +33,21 @@ Per-adapter wiring:
 - **Refetch** (with `getRowId`): each `setData`/`data` change remaps `focusTarget` to the row with the same id (`remapFocusTarget`), and the scroll effect skips such a remap (`isNewRowFocusTarget`), so a live table neither loses its tab stop nor scrolls on each tick. Rows are keyed by id, so a refetch that reorders them moves the focused `<tr>`, which drops DOM focus to `<body>`: React restores it itself after the commit; Vue notes whether focus was in a row in a `flush: 'pre'` watcher on `groupedData` and refocuses the remapped target in a `flush: 'post'` one; Solid's `<For>` remounts a row whose object changed, so `trackRowRef`'s cleanup, finding focus inside the removed row, refocuses the target's new row in a microtask, once the update has mounted it.
 - **Vanilla** — inherits Solid's `TableBody` keyboard-nav behavior wholesale through its thin wrapper (see [Vanilla package](packages.md#vanilla-package-packagesvanilla)), with no keyboard-navigation wiring of its own.
 
+## Header row
+
+The whole header row is one Tab stop, so Tab goes from the toolbar to the header, then to the rows (a 9-column table used to take 19 Tabs). Core's `rovingHeaderRow(row)`, called once per adapter on the header `<tr>` (like `trackWrapWidth`), owns it:
+
+- **Set**: `HEADER_NAV_SELECTOR`, in DOM (= visual) order: the select-all checkbox, each column's sort `button` (not a non-sortable column's label), each ▾ (`[data-col-menu]`).
+- **Stop**: on mount the first sort button, not the select-all (Space on a select-all reached by habit would select every row); else the first item. Then whichever item last got focus or a click (Safari doesn't focus a clicked button; the click listener captures, since the ▾ stops its click's propagation). Remembered as column key + part (sort, ▾, select-all), so a re-rendered header keeps it; when that item is gone (column hidden or grouped elsewhere), the first stop takes over and is remembered instead.
+- **Keys**: ←/→ one item, left to the browser at either end; Home/End always handled (`preventDefault`, else Firefox scrolls); modified keys ignored (Alt+← stays Back). `planHeaderNav` decides; Enter/Space, the ▾ menu and Esc back to the ▾ are unchanged.
+- **Skipped**: keys and focus inside an open menu panel (it renders inside the `<th>`): its arrows, drill-down, date tree and text fields keep working, and a click into it doesn't move the stop.
+- A `MutationObserver` keeps exactly one `tabindex="0"`, writing only changed attributes (it also fires on every filter pane rebuild). Adapters must never render `tabIndex` on these controls: a re-render would overwrite the helper's.
+- **Pinned column**: the browser's focus scroll ignores the sticky pinned cell, so a button reached with ← would land under it. On focus, before the browser scrolls, the helper scrolls the wrapper by the overlap. `scroll-padding-left` doesn't do: Chrome leaves a partly visible button where it is.
+- **Semantics**: no `role="grid"`/`toolbar` (grid switches screen readers to application mode for the whole table; `toolbar` isn't allowed on a `<tr>`): native `<th>`, `aria-sort` and button names stay, and browse mode reaches the `tabindex="-1"` buttons. Nothing visible says the arrows work: an accepted trade-off; an `aria-describedby` hint would be re-read on every arrow press.
+- A core DOM helper, not `TableState`: nothing outside the header needs its focus.
+
 ---
 
 _Part of the `@vates/data-table` architecture docs — see [CLAUDE.md](../CLAUDE.md) for the project overview._
 
-<!-- check-docs-ignore: setState aria-conditional-attr -->
+<!-- check-docs-ignore: setState aria-conditional-attr scroll-padding-left -->

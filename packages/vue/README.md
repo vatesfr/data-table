@@ -337,6 +337,8 @@ Table rows use a **roving tabindex**: exactly one row — a data row or a group 
 - `Enter` calls `onRowClick` on a data row, or toggles a group header's collapsed state.
 - `Shift+ArrowUp/Down/Home/End` range-selects from the last-clicked/focused anchor, same as shift-click.
 
+The header row is a single Tab stop too: `ArrowLeft`/`ArrowRight` move between its buttons (select-all, each column's sort and ▾), `Home`/`End` to the first/last.
+
 ## Column reordering
 
 ▶ [Try it in the demo](https://vatesfr.github.io/data-table/vue/#full-table)

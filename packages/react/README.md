@@ -302,6 +302,8 @@ Table rows use a roving tabindex — exactly one data row or group header is a T
 - `Enter` fires `onRowClick` on a data row, or toggles a group header's collapse.
 - `Shift+ArrowUp/Down/Home/End` additionally range-selects, same anchor/range logic as shift-clicking a checkbox.
 
+The header row is a single Tab stop too: `ArrowLeft`/`ArrowRight` move between its buttons (select-all, each column's sort and ▾), `Home`/`End` to the first/last.
+
 ## Row click
 
 ▶ [Try it in the demo](https://vatesfr.github.io/data-table/react/#row-click)
