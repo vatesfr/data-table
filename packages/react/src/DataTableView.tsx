@@ -12,6 +12,7 @@ import {
 import {
   computeAggregate,
   trackWrapWidth,
+  rovingHeaderRow,
   formatAggregate,
   exclusionChip,
   exclusionValueKeys,
@@ -228,6 +229,8 @@ export function DataTableView<TRow extends object>({
   // U41: a group label wraps to the visible width of the sideways-scrolling table
   const wrapRef = useRef<HTMLDivElement>(null)
   useEffect(() => trackWrapWidth(wrapRef.current!), [])
+  const headerRowRef = useRef<HTMLTableRowElement>(null)
+  useEffect(() => rovingHeaderRow(headerRowRef.current!), [])
   const hasToolbarEnd = toolbarEnd != null && toolbarEnd !== false
   // On a phone the toolbar wraps: toolbarEnd ends the first line instead of taking a line of its own.
   const endFirst = narrowFilter && hasToolbarEnd
@@ -1488,7 +1491,7 @@ export function DataTableView<TRow extends object>({
       <div className="dt-table-wrap" ref={wrapRef}>
         <table className="dt-table">
           <thead>
-            <tr>
+            <tr ref={headerRowRef}>
               {selectable && (
                 <th
                   className="dt-th dt-check-cell"
