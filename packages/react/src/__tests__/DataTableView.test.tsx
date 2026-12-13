@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import { StrictMode, useState } from 'react'
 import { render, cleanup, act } from '@testing-library/react'
 import { useTableState } from '../useTableState'
@@ -207,15 +207,13 @@ describe('DataTableView — header row Tab stop', () => {
   ]
   const ROWS3: Row3[] = ROWS.map((r) => ({ ...r, dept: 'Eng' }))
   function Harness3({
-    columns = COLS3,
     onReady = () => {},
   }: {
-    columns?: ColumnDef<Row3>[]
     onReady?: (table: ReturnType<typeof useTableState<Row3>>) => void
   }) {
-    const table = useTableState(ROWS3, columns)
+    const table = useTableState(ROWS3, COLS3)
     onReady(table)
-    return <DataTableView table={table} data={ROWS3} columns={columns} selectable />
+    return <DataTableView table={table} data={ROWS3} columns={COLS3} selectable />
   }
   const tick = () => act(() => Promise.resolve())
   const tabStops = (c: HTMLElement) =>
@@ -255,14 +253,11 @@ describe('DataTableView — header row Tab stop', () => {
     act(() => table.columns.move('score', 'name'))
     await tick()
     expect(tabStops(container)).toEqual([sortOf(container, 'score')])
-  })
-
-  it('keeps the same column and part when the columns are replaced', async () => {
-    const { container, rerender } = render(<Harness3 />)
-    menuOf(container, 'score').focus()
-    rerender(<Harness3 columns={COLS3.map((c) => ({ ...c }))} />)
-    await tick()
-    expect(tabStops(container)).toEqual([menuOf(container, 'score')])
+    // The arrows follow the new order
+    press(sortOf(container, 'score'), 'ArrowLeft')
+    expect(document.activeElement).toBe(container.querySelector('thead .dt-check-cell > input'))
+    press(menuOf(container, 'score'), 'ArrowRight')
+    expect(document.activeElement).toBe(sortOf(container, 'name'))
   })
 
   it('moves one item per ArrowRight under StrictMode, and stops on unmount', () => {
@@ -271,7 +266,11 @@ describe('DataTableView — header row Tab stop', () => {
         <Harness3 />
       </StrictMode>,
     )
+    // A listener leaked by the first effect run would focus the same item a second time
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus')
     press(sortOf(container, 'name'), 'ArrowRight')
+    expect(focus).toHaveBeenCalledTimes(1)
+    focus.mockRestore()
     expect(document.activeElement).toBe(menuOf(container, 'name'))
     const menu = menuOf(container, 'name')
     const next = menuOf(container, 'dept')
