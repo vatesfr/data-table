@@ -302,6 +302,14 @@ Refetching or re-mapping `data` breaks that assumption — even identical conten
 
 With `getRowId` set, a selected id is remapped to its fresh object reference whenever `data` changes, and dropped if the id no longer exists. Omit it to keep the default object-identity behavior exactly as above.
 
+A search or filter can hide selected rows. To let the user review them before a bulk action, call `table.filter.setSelectedOnly(true)` from your own "N selected" bar: it lists only the selected rows (rows unticked meanwhile stay listed), with a "Selected only" chip whose × lists every row again. Any search, filter or view change turns it off. Count and act on `table.selection.all`, which includes hidden rows. Needs `useTableState` + `DataTableView`:
+
+```vue
+<button @click="setSelectedOnly(!selectedOnly)">
+  {{ selectedOnly ? 'Show all' : 'Show selected' }}
+</button>
+```
+
 ## Row click
 
 ▶ [Try it in the demo](https://vatesfr.github.io/data-table/vue/#row-click)
@@ -474,6 +482,8 @@ const {
   setRange: setRangeFilter,
   clearColumn: clearColumnFilter,
   clear: clearFilters,
+  selectedOnly, // Ref<boolean> — only the selected rows are listed; see Row selection
+  setSelectedOnly, // (on: boolean) => void — any other filter, search or view change turns it off
 } = table.filter
 
 const {
