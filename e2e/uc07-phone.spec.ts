@@ -95,20 +95,24 @@ test('UC07.5 on a phone: a header button reached with the arrow keys is not hidd
 }) => {
   const { dt } = await showcase('users')
   const wrap = dt.locator('.dt-table-wrap')
-  const first = dt.locator('thead button.dt-th-sort').first()
-  // The pinned User column's own button: nothing to reveal, no scroll
-  await first.focus()
-  expect(await wrap.evaluate((el) => el.scrollLeft)).toBe(0)
+  const scrollLeft = () => wrap.evaluate((el) => el.scrollLeft)
+  // Scrolled, a button already clear of the pinned cell: no scroll
+  await wrap.evaluate((el) => el.scrollBy(100, 0))
+  const pinned = (await dt.locator('thead th.dt-pinned').boundingBox())!
+  const clear = dt.locator('thead th[data-col-key]:nth-child(4) button.dt-th-sort')
+  expect((await clear.boundingBox())!.x).toBeGreaterThanOrEqual(pinned.x + pinned.width)
+  await clear.focus()
+  expect(await scrollLeft()).toBe(100)
 
   await page.keyboard.press('End')
-  expect(await wrap.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+  expect(await scrollLeft()).toBeGreaterThan(100)
   const second = dt.locator('thead th[data-col-key]:nth-child(3) button.dt-th-sort')
   for (let i = 0; i < 20 && !(await second.evaluate((el) => el === document.activeElement)); i++)
     await page.keyboard.press('ArrowLeft')
   await expect(second).toBeFocused()
-  const pinned = (await dt.locator('thead th.dt-pinned').boundingBox())!
+  const stuck = (await dt.locator('thead th.dt-pinned').boundingBox())!
   const button = (await second.boundingBox())!
-  expect(button.x).toBeGreaterThanOrEqual(pinned.x + pinned.width)
+  expect(button.x).toBeGreaterThanOrEqual(stuck.x + stuck.width)
 })
 
 test('UC07.5 on a phone: a header button left of the pinned column is not scrolled back', async ({
