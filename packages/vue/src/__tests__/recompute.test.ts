@@ -54,4 +54,27 @@ describe('useTableState — pipeline recomputes', () => {
     expect(table.processedData.value).toHaveLength(11)
     expect(vi.mocked(logic.buildSearchIndex)).toHaveBeenCalledTimes(1)
   })
+  it('selected only: a tick filters nothing while off, and only lists while on', () => {
+    const table = useTableState(ROWS, COLS)
+    void table.processedData.value
+    vi.clearAllMocks()
+
+    table.selection.toggle(ROWS[0])
+    void table.processedData.value
+    expect(vi.mocked(logic.filterData)).not.toHaveBeenCalled()
+    expect(vi.mocked(logic.selectedOnlyRows)).not.toHaveBeenCalled()
+
+    table.filter.setSelectedOnly(true)
+    void table.processedData.value
+    vi.clearAllMocks()
+    table.selection.toggle(ROWS[1])
+    expect(table.processedData.value).toEqual(ROWS.slice(0, 2))
+    expect(vi.mocked(logic.selectedOnlyRows)).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(logic.sortData)).not.toHaveBeenCalled()
+
+    vi.clearAllMocks()
+    table.filter.cycleValue('name', 'n1')
+    void table.processedData.value
+    expect(vi.mocked(logic.filterData)).toHaveBeenCalledTimes(1)
+  })
 })

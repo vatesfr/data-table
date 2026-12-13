@@ -1275,3 +1275,190 @@ describe('useTableState — view state', () => {
     expect(orderedColumns.value.map((c) => c.key)).toEqual(['score', 'id', 'name'])
   })
 })
+
+describe('useTableState — filter.selectedOnly', () => {
+  const SO_ROWS: Row[] = [
+    ...ROWS,
+    { id: 5, name: 'Eve', score: 50 },
+    { id: 6, name: 'Finn', score: 95 },
+  ]
+  const FIVE = SO_ROWS.slice(0, 5)
+  const names = (rows: Row[]) => rows.map((r) => r.name)
+  type Options = Parameters<typeof useTableState<Row>>[2]
+  // Five selected rows, a filter hiding two of them (Bob, Eve), then selected only on
+  const setup = (options?: Options) => {
+    const data = shallowRef(SO_ROWS)
+    const table = useTableState(data, COLS, options)
+    table.selection.toggleAll(FIVE)
+    table.filter.setRange('score', 'min', '65')
+    table.filter.setSelectedOnly(true)
+    return { table, data }
+  }
+  type Table = ReturnType<typeof setup>['table']
+
+  it('lists every selected row, skipping filters while keeping their state', () => {
+    const { table } = setup()
+    expect(table.filter.selectedOnly.value).toBe(true)
+    expect(table.processedData.value).toEqual(FIVE)
+    expect(table.filter.ranges.value.score).toEqual({ min: '65', max: '' })
+    expect(table.filter.activeCount.value).toBe(1)
+  })
+
+  it('keeps an unticked row listed, and turning it off restores the filtered view', () => {
+    const { table } = setup()
+    table.selection.toggle(SO_ROWS[1])
+    expect(table.processedData.value).toEqual(FIVE)
+    expect(table.selection.rows.value).toEqual(FIVE.filter((r) => r.id !== 2))
+    table.filter.setSelectedOnly(false)
+    expect(names(table.processedData.value)).toEqual(['Alice', 'Clara', 'David', 'Finn'])
+  })
+
+  it('adds a row selected while on', () => {
+    const { table } = setup()
+    table.selection.toggle(SO_ROWS[5])
+    expect(table.processedData.value).toEqual(SO_ROWS)
+  })
+
+  it('is a no-op with an empty selection', () => {
+    const table = useTableState(SO_ROWS, COLS)
+    table.filter.setSelectedOnly(true)
+    expect(table.filter.selectedOnly.value).toBe(false)
+    expect(table.processedData.value).toEqual(SO_ROWS)
+  })
+
+  it('is a no-op when already on: the snapshot is kept', () => {
+    const { table } = setup()
+    table.selection.toggle(SO_ROWS[1])
+    table.filter.setSelectedOnly(true)
+    expect(table.processedData.value).toEqual(FIVE)
+  })
+
+  // Refs of `table.filter`; every other key is an edit that must turn selected only off
+  const FILTER_READS = ['include', 'exclude', 'ranges', 'modes', 'activeCount', 'selectedOnly']
+  const FILTER_EDITS: Record<string, (t: Table) => void> = {
+    setMode: (t) => t.filter.setMode('name', 'and'),
+    toggleAll: (t) => t.filter.toggleAll('score', ['90', '60']),
+    setValues: (t) => t.filter.setValues('score', ['90'], true),
+    cycleValue: (t) => t.filter.cycleValue('score', '90'),
+    clearExcludeValues: (t) => t.filter.clearExcludeValues('name', ['Alice']),
+    setExcludeValues: (t) => t.filter.setExcludeValues('score', ['90'], true),
+    toggleExcludeAll: (t) => t.filter.toggleExcludeAll('score', ['90', '60']),
+    setRange: (t) => t.filter.setRange('score', 'min', '70'),
+    clearColumn: (t) => t.filter.clearColumn('score'),
+    clear: (t) => t.filter.clear(),
+  }
+
+  it('lists every filter edit below', () => {
+    const table = useTableState(SO_ROWS, COLS)
+    const edits = Object.keys(table.filter).filter(
+      (k) => !FILTER_READS.includes(k) && k !== 'setSelectedOnly',
+    )
+    expect(edits.sort()).toEqual(Object.keys(FILTER_EDITS).sort())
+  })
+
+  it.each(Object.entries(FILTER_EDITS))(
+    'filter.%s turns it off and applies its edit',
+    (_, edit) => {
+      const { table } = setup()
+      table.filter.setExcludeValues('name', ['Alice'], true)
+      table.filter.setSelectedOnly(true)
+      const before = table.getViewState()
+      edit(table)
+      expect(table.filter.selectedOnly.value).toBe(false)
+      expect(table.getViewState()).not.toEqual(before)
+    },
+  )
+
+  it.each([
+    ['search.setQuery', (t: Table) => t.search.setQuery('a')],
+    ['clearAll', (t: Table) => t.clearAll()],
+    ['setViewState', (t: Table) => t.setViewState({})],
+  ])('%s turns it off', (_, edit) => {
+    const { table } = setup()
+    edit(table)
+    expect(table.filter.selectedOnly.value).toBe(false)
+  })
+
+  it.each([
+    ['sort.toggle', (t: Table) => t.sort.toggle('score')],
+    ['group.toggle', (t: Table) => t.group.toggle('name')],
+    ['pagination.setPage', (t: Table) => t.pagination.setPage(1)],
+    ['pagination.setPageSize', (t: Table) => t.pagination.setPageSize(2)],
+    ['columns.move', (t: Table) => t.columns.move('id', 'name', true)],
+    ['columns.toggleVisibility', (t: Table) => t.columns.toggleVisibility('id')],
+    ['selection.toggle', (t: Table) => t.selection.toggle(SO_ROWS[0])],
+    ['selection.toggleAll', (t: Table) => t.selection.toggleAll(FIVE)],
+    ['selection.clear', (t: Table) => t.selection.clear()],
+  ])('%s keeps it on', (_, edit) => {
+    const { table } = setup({ getRowId: (r) => r.id })
+    edit(table)
+    expect(table.filter.selectedOnly.value).toBe(true)
+    expect(table.processedData.value).toHaveLength(5)
+  })
+
+  it('a refetch with getRowId keeps it on', async () => {
+    const { table, data } = setup({ getRowId: (r) => r.id })
+    data.value = SO_ROWS.map((r) => ({ ...r }))
+    await nextTick()
+    expect(table.filter.selectedOnly.value).toBe(true)
+    expect(table.processedData.value).toHaveLength(5)
+  })
+
+  it('goes to page 1 and back to the earlier view state otherwise', () => {
+    const table = useTableState(SO_ROWS, COLS, { initialViewState: { pageSize: 2 } })
+    table.selection.toggleAll(FIVE)
+    table.filter.setRange('score', 'min', '65')
+    table.pagination.setPage(2)
+    const before = table.getViewState()
+    expect(before.page).toBe(2)
+    table.filter.setSelectedOnly(true)
+    expect(table.getViewState()).toEqual({ ...before, page: undefined })
+    table.filter.setSelectedOnly(false)
+    expect(table.getViewState()).toEqual({ ...before, page: undefined })
+  })
+
+  it('with getRowId, follows a refresh: kept ids remapped, deleted ones dropped, none left → off', async () => {
+    const { table, data } = setup({ getRowId: (r) => r.id })
+    table.selection.toggle(SO_ROWS[1]) // unticked, still listed
+    const refetched = SO_ROWS.map((r) => ({ ...r }))
+    data.value = refetched
+    await nextTick()
+    expect(table.processedData.value).toEqual(refetched.slice(0, 5))
+    data.value = refetched.filter((r) => r.id !== 2)
+    await nextTick()
+    expect(names(table.processedData.value)).toEqual(['Alice', 'Clara', 'David', 'Eve'])
+    data.value = refetched.slice(5)
+    await nextTick()
+    expect(table.filter.selectedOnly.value).toBe(false)
+    expect(names(table.processedData.value)).toEqual(['Finn'])
+  })
+
+  it('without getRowId, a refresh with new row objects turns it off', async () => {
+    const { table, data } = setup()
+    data.value = SO_ROWS.map((r) => ({ ...r }))
+    await nextTick()
+    expect(table.filter.selectedOnly.value).toBe(false)
+  })
+
+  it('a shift-click range untick and the header select-all keep rows listed', () => {
+    const { table } = setup()
+    table.selection.toggle(SO_ROWS[0])
+    table.selection.toggle(SO_ROWS[2], true)
+    expect(table.selection.rows.value).toEqual(SO_ROWS.slice(3, 5))
+    table.selection.toggleAll(table.processedData.value)
+    expect(table.selection.rows.value).toEqual([])
+    expect(table.processedData.value).toEqual(FIVE)
+  })
+
+  it('grouping groups the listed rows and leaves collapsed groups alone', () => {
+    const table = useTableState(SO_ROWS, COLS, { defaultGroupsCollapsed: false })
+    table.group.toggle('name')
+    table.group.toggleCollapse('Finn')
+    const collapsed = table.group.collapsed.value
+    table.selection.toggleAll(FIVE)
+    table.filter.setSelectedOnly(true)
+    const groups = table.visibleItems.value.filter((i) => i.kind === 'group')
+    expect(groups).toHaveLength(5)
+    expect(table.group.collapsed.value).toBe(collapsed)
+  })
+})

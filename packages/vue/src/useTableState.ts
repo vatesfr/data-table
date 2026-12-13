@@ -24,6 +24,7 @@ import {
   toggleExcludeAll as _toggleExcludeAll,
   setFilterMode as _setFilterMode,
   getSelectedRows,
+  selectedOnlyRows,
   toggleSelectionShiftAware,
   toggleAllInSelection,
   reconcileSelection,
@@ -117,18 +118,26 @@ export function useTableState<TRow extends object>(
   const selection = shallowRef<Set<TRow>>(new Set())
   const selectionAnchor = shallowRef<TRow | null>(null)
   const searchQuery = ref(initial.searchQuery)
+  // `filter.selectedOnly`: the selection when it was turned on, so unticked rows stay listed; null while off
+  const selectedSnap = shallowRef<Set<TRow> | null>(null)
   // Roving-tabindex item, lifted here for `focus.moveTo` (docs/keyboard-navigation.md's "External row focus")
   const focusTarget = shallowRef<VisibleItem<TRow> | null>(null)
   // Set by `moveTo(row, { focus: true })`, consumed by DataTableView once the row mounts, as only it holds row refs
   let wantsDomFocus = false
 
-  // Remaps selection, its shift anchor and the focus target to a changed `data` (only with `getRowId`)
+  // Remaps selection, its shift anchor, the focus target and the selected-only snapshot to a
+  // changed `data` (only with `getRowId`)
   watch(data, (nextData) => {
     const rowId = getRowId.value
-    if (!rowId) return
-    selection.value = reconcileSelection(nextData, selection.value, rowId)
-    selectionAnchor.value = remapRow(selectionAnchor.value, nextData, rowId)
-    focusTarget.value = remapFocusTarget(focusTarget.value, nextData, rowId)
+    if (rowId) {
+      selection.value = reconcileSelection(nextData, selection.value, rowId)
+      selectionAnchor.value = remapRow(selectionAnchor.value, nextData, rowId)
+      focusTarget.value = remapFocusTarget(focusTarget.value, nextData, rowId)
+    }
+    const snap = selectedSnap.value && reconcileSelection(nextData, selectedSnap.value, rowId)
+    // Nothing left to list: off, rather than an empty body whose button would drop the filters
+    selectedSnap.value =
+      snap && selectedOnlyRows(nextData, snap, selection.value, rowId).length ? snap : null
   })
 
   // Sorted apart from search/filters so a keystroke or filter click never re-sorts (see `sortData`)
@@ -146,16 +155,19 @@ export function useTableState<TRow extends object>(
       : sortedData.value,
   )
 
+  // Selected only skips search and filters (their state kept); `selection` is read only then
   const processedData = computed(() =>
-    filterData(
-      searchedData.value,
-      filters.value,
-      rangeFilters.value,
-      columns.value,
-      L.value.emptyValue,
-      excludeFilters.value,
-      filterModes.value,
-    ),
+    selectedSnap.value
+      ? selectedOnlyRows(sortedData.value, selectedSnap.value, selection.value, getRowId.value)
+      : filterData(
+          searchedData.value,
+          filters.value,
+          rangeFilters.value,
+          columns.value,
+          L.value.emptyValue,
+          excludeFilters.value,
+          filterModes.value,
+        ),
   )
 
   // Grouped over all rows, so pages budget header and data rows together (docs/pagination.md)
@@ -203,6 +215,14 @@ export function useTableState<TRow extends object>(
   const selectedRows = computed(() =>
     getSelectedRows(processedData.value, selection.value, getRowId.value),
   )
+
+  // Every search, filter or view edit leaves selected only, so the rows shown match the toolbar
+  const exitAnd =
+    <A extends unknown[]>(fn: (...args: A) => void) =>
+    (...args: A) => {
+      selectedSnap.value = null
+      fn(...args)
+    }
 
   const state = {
     // Top-level: the pipeline's actual output, not a "concern" of its own
@@ -277,40 +297,49 @@ export function useTableState<TRow extends object>(
       ranges: rangeFilters,
       modes: filterModes,
       activeCount: activeFilterCount,
-      setMode: (key: string, mode: 'and' | 'or') => {
-        filterModes.value = _setFilterMode(filterModes.value, key, mode)
+      selectedOnly: computed(() => selectedSnap.value !== null),
+      // No-op while on or with nothing selected; page 1, as for any filter edit
+      setSelectedOnly: (on: boolean) => {
+        if (!on) selectedSnap.value = null
+        else if (!selectedSnap.value && selection.value.size) {
+          selectedSnap.value = selection.value
+          page.value = 1
+        }
       },
-      toggleAll: (key: string, values: string[]) => {
+      setMode: exitAnd((key: string, mode: 'and' | 'or') => {
+        filterModes.value = _setFilterMode(filterModes.value, key, mode)
+      }),
+      toggleAll: exitAnd((key: string, values: string[]) => {
         // Only selecting all touches `excludeFilters` (a value can't be in both sets)
         const next = toggleAllFilterState(filters.value, excludeFilters.value, key, values)
         filters.value = next.filters
         excludeFilters.value = next.excludeFilters
         page.value = 1
-      },
-      setValues: (key: string, values: string[], selected: boolean) => {
+      }),
+      setValues: exitAnd((key: string, values: string[], selected: boolean) => {
         filters.value = _setFilterValues(filters.value, key, values, selected)
         page.value = 1
-      },
+      }),
       // Neutral → include → exclude → neutral; shift-range stays include-only
-      cycleValue: (key: string, value: string) => {
+      cycleValue: exitAnd((key: string, value: string) => {
         const next = _cycleFilterValue(filters.value, excludeFilters.value, key, value)
         filters.value = next.filters
         excludeFilters.value = next.excludeFilters
         page.value = 1
-      },
-      clearExcludeValues: (key: string, values: string[]) => {
+      }),
+      clearExcludeValues: exitAnd((key: string, values: string[]) => {
         excludeFilters.value = _clearExcludeValues(excludeFilters.value, key, values)
-      },
+      }),
       // Exclude-only checklist of a non-multi-value column (docs/filter-dropdown.md)
-      setExcludeValues: (key: string, values: string[], excluded: boolean) => {
+      setExcludeValues: exitAnd((key: string, values: string[], excluded: boolean) => {
         excludeFilters.value = _setFilterValues(excludeFilters.value, key, values, excluded)
         page.value = 1
-      },
-      toggleExcludeAll: (key: string, values: string[]) => {
+      }),
+      toggleExcludeAll: exitAnd((key: string, values: string[]) => {
         excludeFilters.value = _toggleExcludeAll(excludeFilters.value, key, values)
         page.value = 1
-      },
-      setRange: (key: string, field: 'min' | 'max', value: string) => {
+      }),
+      setRange: exitAnd((key: string, field: 'min' | 'max', value: string) => {
         rangeFilters.value = {
           ...rangeFilters.value,
           [key]: {
@@ -320,23 +349,23 @@ export function useTableState<TRow extends object>(
           },
         }
         page.value = 1
-      },
+      }),
       // A column can hold include, exclude and range filters at once: `kind` clears one, none clears all
-      clearColumn: (key: string, kind?: 'include' | 'exclude' | 'range') => {
+      clearColumn: exitAnd((key: string, kind?: 'include' | 'exclude' | 'range') => {
         if (!kind || kind === 'include') filters.value = { ...filters.value, [key]: new Set() }
         if (!kind || kind === 'exclude')
           excludeFilters.value = { ...excludeFilters.value, [key]: new Set() }
         if (!kind || kind === 'range')
           rangeFilters.value = { ...rangeFilters.value, [key]: { min: '', max: '' } }
         page.value = 1
-      },
-      clear: () => {
+      }),
+      clear: exitAnd(() => {
         filters.value = {}
         excludeFilters.value = {}
         filterModes.value = {}
         rangeFilters.value = {}
         page.value = 1
-      },
+      }),
     },
 
     group: {
@@ -411,10 +440,10 @@ export function useTableState<TRow extends object>(
 
     search: {
       query: searchQuery,
-      setQuery: (q: string) => {
+      setQuery: exitAnd((q: string) => {
         searchQuery.value = q
         page.value = 1
-      },
+      }),
     },
 
     focus: {
@@ -472,7 +501,7 @@ export function useTableState<TRow extends object>(
         columns: columns.value,
         initialViewState: options.value.initialViewState,
       }),
-    setViewState: (view: TableViewState) => {
+    setViewState: exitAnd((view: TableViewState) => {
       const resolved = resolveViewState(view, columns.value, options.value.initialViewState)
       visibleCols.value = resolved.visibleCols
       columnOrder.value = resolved.columnOrder
@@ -486,7 +515,7 @@ export function useTableState<TRow extends object>(
       page.value = resolved.page
       pageSize.value = resolved.pageSize
       searchQuery.value = resolved.searchQuery
-    },
+    }),
   }
   return state
 }
