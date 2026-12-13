@@ -442,13 +442,20 @@ export function sortWithinGroups<TRow extends object>(
         const dir = dirByGroupKey.get(key)
         if (dir === undefined) continue
         const raw = colByKey.get(key)
-        // A bucketed date key is ISO (`bucketDatePart`), not the column's own `parseDate` format
-        const col = raw?.groupValue && raw.type === 'date' ? { ...raw, parseDate: undefined } : raw
-        const ka = a.keyParts[idx]
-        const kb = b.keyParts[idx]
-        const va = col?.compare ? ka : coerceByType(col, ka)
-        const vb = col?.compare ? kb : coerceByType(col, kb)
-        const cmp = compareFnOf(col)(va, vb, dir)
+        let cmp: number
+        if (raw?.groupValue && raw.compare) {
+          // A bucket key isn't a column value: compare one row value of each group instead
+          cmp = raw.compare(getColumnValue(raw, a.rows[0]), getColumnValue(raw, b.rows[0]), dir)
+        } else {
+          // A bucketed date key is ISO (`bucketDatePart`), not the column's own `parseDate` format
+          const col =
+            raw?.groupValue && raw.type === 'date' ? { ...raw, parseDate: undefined } : raw
+          const ka = a.keyParts[idx]
+          const kb = b.keyParts[idx]
+          const va = col?.compare ? ka : coerceByType(col, ka)
+          const vb = col?.compare ? kb : coerceByType(col, kb)
+          cmp = compareFnOf(col)(va, vb, dir)
+        }
         if (cmp !== 0) return applyDir(cmp, dir)
       }
       return 0
