@@ -1,10 +1,11 @@
 import { defineConfig } from 'vite'
 import { resolve } from 'path'
 import solid from 'vite-plugin-solid'
+import { DEV_PORTS } from '../../scripts/dev-ports.mjs'
 
 export default defineConfig({
   base: process.env.VITE_BASE_URL ?? '/',
-  server: { port: 58983, strictPort: true },
+  server: { port: DEV_PORTS.solid, strictPort: true },
   plugins: [solid()],
   resolve: {
     alias: {

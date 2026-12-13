@@ -20,10 +20,10 @@ import { homedir } from 'node:os'
 import { join, relative, resolve } from 'node:path'
 import process from 'node:process'
 import console from 'node:console'
+import { DEV_PORTS } from './dev-ports.mjs'
 // measureSection runs in the page, not in Node.
 /* global document, Node, innerWidth, getComputedStyle */
 
-const PORTS = { react: 58981, vue: 58982, solid: 58983, vanilla: 58984 }
 const SECTIONS = [
   '#full-table',
   '#row-selection',
@@ -49,7 +49,7 @@ const views = args
   })
 const sections = args.filter((a) => a.startsWith('#'))
 if (
-  demos.some((d) => !(d in PORTS)) ||
+  demos.some((d) => !['react', 'vue', 'solid', 'vanilla'].includes(d)) ||
   args.some((a) => !a.startsWith('#') && !a.startsWith('--'))
 ) {
   console.error(
@@ -129,7 +129,7 @@ const script = `async (mcpPage) => {
   // Closed even when a step throws: each demo page holds #huge-dataset's 200k rows, and leaked
   // pages grew Chromium past 10 GB until the OOM killer took down the terminal with it.
   try {
-    for (const [demo, port] of ${JSON.stringify(demos.map((d) => [d, PORTS[d]]))}) {
+    for (const [demo, port] of ${JSON.stringify(demos.map((d) => [d, DEV_PORTS[d]]))}) {
       const base = 'http://localhost:' + port + '/';
       await page.goto(base);
       if (staleDeps) throw new Error('Outdated Vite deps: restart the dev server (npm run dev:' + demo + ')');

@@ -122,7 +122,7 @@ Symptom first, then cause and fix. Delete entries once obsolete.
 ## E2E or a UX script fails with "Outdated Vite deps"
 
 - Symptom: `npm run e2e` fails every test, or a `scripts/ux-step.mjs`/`scripts/ux-measure.mjs` script throws, with "Outdated Vite deps: restart the dev server" (before that check, each timed out finding the table). The browser got "504 (Outdated Optimize Dep)" for `node_modules/.vite/deps/…`.
-- Cause: a demo dev server left running (E2E reuses the one on 58983) whose Vite dependency cache predates an `npm ci` (or a lockfile change).
+- Cause: a demo dev server left running (E2E reuses the Solid demo's) whose Vite dependency cache predates an `npm ci` (or a lockfile change).
 - Fix: restart that dev server (`npm run dev:<demo>`, as the error names).
 
 ## E2E run fails with ENOENT on a file under `.playwright-e2e/`

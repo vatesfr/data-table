@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test'
+import { DEV_PORTS } from '../scripts/dev-ports.mjs'
 
 export default defineConfig({
   testDir: '.',
@@ -9,7 +10,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'line',
-  use: { baseURL: 'http://localhost:58983', trace: 'retain-on-failure' },
+  use: { baseURL: `http://localhost:${DEV_PORTS.solid}`, trace: 'retain-on-failure' },
   projects: [
     { name: 'desktop', use: { browserName: 'chromium', viewport: { width: 1440, height: 900 } } },
     {
@@ -25,12 +26,12 @@ export default defineConfig({
   webServer: [
     {
       command: 'npm run dev:solid',
-      url: 'http://localhost:58983',
+      url: `http://localhost:${DEV_PORTS.solid}`,
       reuseExistingServer: !process.env.CI,
     },
     {
       command: 'npm run dev:showcase',
-      url: 'http://localhost:58985',
+      url: `http://localhost:${DEV_PORTS.showcase}`,
       reuseExistingServer: !process.env.CI,
     },
   ],

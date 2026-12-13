@@ -1,10 +1,11 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { resolve } from 'path'
+import { DEV_PORTS } from '../../scripts/dev-ports.mjs'
 
 export default defineConfig({
   base: process.env.VITE_BASE_URL ?? '/',
-  server: { port: 58981, strictPort: true },
+  server: { port: DEV_PORTS.react, strictPort: true },
   plugins: [react()],
   resolve: {
     alias: {

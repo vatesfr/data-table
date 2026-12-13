@@ -25,6 +25,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import process from 'node:process'
 import console from 'node:console'
+import { DEV_PORTS } from './dev-ports.mjs'
 const file = process.argv.slice(2).find((a) => !a.startsWith('--'))
 if (!file) {
   console.error('Usage: node scripts/ux-step.mjs <step.js> [--run]')
@@ -39,7 +40,7 @@ const script = `async (mcpPage) => {
   // A dev server whose dep cache predates \`npm ci\` answers 504 and the page never renders
   let staleDeps = false;
   page.on('response', (r) => { if (r.status() === 504 && r.url().includes('/node_modules/.vite/deps/')) staleDeps = true; });
-  const PORTS = { react: 58981, vue: 58982, solid: 58983, vanilla: 58984 };
+  const PORTS = ${JSON.stringify(DEV_PORTS)};
   const encodeView = async (view) =>
     page.evaluate(async ([mod, view]) => (await import(mod)).encodeViewState(view), [${JSON.stringify(viewModule)}, view]);
   const open = async (demo, { width = 1440, height = 900, view } = {}) => {

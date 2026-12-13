@@ -1,9 +1,10 @@
 import { test as base, type Locator } from '@playwright/test'
+import { DEV_PORTS } from '../scripts/dev-ports.mjs'
 
 export { expect } from '@playwright/test'
 
 // demo/showcase's dev server (playwright.config.ts starts it alongside the Solid demo's)
-export const SHOWCASE_URL = 'http://localhost:58985'
+export const SHOWCASE_URL = `http://localhost:${DEV_PORTS.showcase}`
 
 export const test = base.extend<{
   section: (id: string) => Promise<Locator>

@@ -16,7 +16,7 @@ Judges the table against [use cases](../../../docs/use-cases.md) and [UI guideli
 
 ## Server
 
-- **Solid demo** (`npm run dev:solid`, `:58983`; `run_in_background`, check with `curl -s localhost:58983` first). Vanilla inherits Solid's UI; React and Vue render their own, so a finding about markup, styling or behavior gets a spot-check there (`dev:react` `:58981`, `dev:vue` `:58982`; `ux-measure.mjs --demo=solid,react,vue` covers layout in one pass) before it's recorded as cross-adapter or adapter-specific.
+- **Solid demo** (`npm run dev:solid`, `:58983` in the main checkout, a worktree's from `node scripts/dev-ports.mjs`; `run_in_background`, check with `curl -s localhost:<port>` first). Vanilla inherits Solid's UI; React and Vue render their own, so a finding about markup, styling or behavior gets a spot-check there (`dev:react` `:58981`, `dev:vue` `:58982`; `ux-measure.mjs --demo=solid,react,vue` covers layout in one pass) before it's recorded as cross-adapter or adapter-specific.
 - Every table persists its view to localStorage and the URL: start from a clean state. `ux-measure.mjs` handles it; in your own calls, open a new page with `addInitScript(() => localStorage.clear())` and load `/` without a query — clearing after load loses to the demo re-saving its view.
 - A finding about the demo page itself (its nav, its own buttons) isn't a library finding: report it separately, don't record it.
 
