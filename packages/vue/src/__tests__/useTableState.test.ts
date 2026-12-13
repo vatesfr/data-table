@@ -1333,6 +1333,23 @@ describe('useTableState — filter.selectedOnly', () => {
     expect(table.processedData.value).toEqual(FIVE)
   })
 
+  it('turns on from a selection made just before', () => {
+    const table = useTableState(SO_ROWS, COLS)
+    table.selection.toggleAll(FIVE)
+    table.filter.setSelectedOnly(true)
+    expect(table.filter.selectedOnly.value).toBe(true)
+    expect(table.processedData.value).toEqual(FIVE)
+  })
+
+  it('off then on ends on, with a fresh snapshot', () => {
+    const { table } = setup()
+    table.selection.toggle(SO_ROWS[1])
+    table.filter.setSelectedOnly(false)
+    table.filter.setSelectedOnly(true)
+    expect(table.filter.selectedOnly.value).toBe(true)
+    expect(table.processedData.value).toEqual(FIVE.filter((r) => r.id !== 2))
+  })
+
   // Refs of `table.filter`; every other key is an edit that must turn selected only off
   const FILTER_READS = ['include', 'exclude', 'ranges', 'modes', 'activeCount', 'selectedOnly']
   const FILTER_EDITS: Record<string, (t: Table) => void> = {

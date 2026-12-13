@@ -357,10 +357,16 @@ export function useTableState<TRow extends object>(
       // No-op while on or with nothing selected; page 1, as for any filter edit
       setSelectedOnly: (on: boolean) => {
         if (!on) setSelectedSnap(null)
-        else if (!selectedSnap && selection.size) {
-          setSelectedSnap(selection)
-          setPageState(1)
-        }
+        // Updaters, not the render's values: a selection or an "off" earlier in the same handler counts
+        else
+          setSelection((sel) => {
+            setSelectedSnap((snap) => {
+              if (snap || !sel.size) return snap
+              setPageState(1)
+              return sel
+            })
+            return sel
+          })
       },
       setMode: exitAnd((key: string, mode: 'and' | 'or') =>
         setFilterModes((prev) => _setFilterMode(prev, key, mode)),

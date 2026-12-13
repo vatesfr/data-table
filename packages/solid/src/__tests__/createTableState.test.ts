@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
-import { createRoot, createSignal } from 'solid-js'
+import { batch, createRoot, createSignal } from 'solid-js'
 import { createStore } from 'solid-js/store'
 import { createTableState } from '../createTableState'
 import type { ColumnDef } from '../types'
@@ -929,6 +929,31 @@ describe('createTableState — filter.selectedOnly', () => {
       table.selection.toggle(SO_ROWS[1])
       table.filter.setSelectedOnly(true)
       expect(table.processedData()).toEqual(FIVE)
+    })
+  })
+
+  it('turns on from a selection made in the same batch', () => {
+    withRoot(() => {
+      const table = createTableState(SO_ROWS, COLS)
+      batch(() => {
+        table.selection.toggleAll(FIVE)
+        table.filter.setSelectedOnly(true)
+      })
+      expect(table.filter.selectedOnly()).toBe(true)
+      expect(table.processedData()).toEqual(FIVE)
+    })
+  })
+
+  it('off then on in the same batch ends on, with a fresh snapshot', () => {
+    withRoot(() => {
+      const table = setup()
+      table.selection.toggle(SO_ROWS[1])
+      batch(() => {
+        table.filter.setSelectedOnly(false)
+        table.filter.setSelectedOnly(true)
+      })
+      expect(table.filter.selectedOnly()).toBe(true)
+      expect(table.processedData()).toEqual(FIVE.filter((r) => r.id !== 2))
     })
   })
 

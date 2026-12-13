@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
+import { useState } from 'react'
 import { useTableState } from '../useTableState'
 import type { ColumnDef } from '../types'
 
@@ -1510,6 +1511,27 @@ describe('useTableState — filter.selectedOnly', () => {
     expect(result.current.processedData).toEqual(FIVE)
   })
 
+  it('turns on from a selection made in the same handler', () => {
+    const { result } = mount()
+    act(() => {
+      result.current.selection.toggleAll(FIVE)
+      result.current.filter.setSelectedOnly(true)
+    })
+    expect(result.current.filter.selectedOnly).toBe(true)
+    expect(result.current.processedData).toEqual(FIVE)
+  })
+
+  it('off then on in the same handler ends on, with a fresh snapshot', () => {
+    const { result } = setup()
+    act(() => result.current.selection.toggle(SO_ROWS[1]))
+    act(() => {
+      result.current.filter.setSelectedOnly(false)
+      result.current.filter.setSelectedOnly(true)
+    })
+    expect(result.current.filter.selectedOnly).toBe(true)
+    expect(result.current.processedData).toEqual(FIVE.filter((r) => r.id !== 2))
+  })
+
   // Values of `table.filter`; every other key is an edit that must turn selected only off
   const FILTER_READS = ['include', 'exclude', 'ranges', 'modes', 'activeCount', 'selectedOnly']
   const FILTER_EDITS: Record<string, (t: Table) => void> = {
@@ -1604,6 +1626,22 @@ describe('useTableState — filter.selectedOnly', () => {
     rerender({ data: refetched.slice(5) })
     expect(result.current.filter.selectedOnly).toBe(false)
     expect(names(result.current.processedData)).toEqual(['Finn'])
+  })
+
+  it('a refresh deleting every listed row keeps it on for a row selected in the same handler', () => {
+    const { result } = renderHook(() => {
+      const [data, setData] = useState(SO_ROWS)
+      return { table: useTableState(data, COLS, { getRowId: (r) => r.id }), setData }
+    })
+    act(() => result.current.table.selection.toggleAll(FIVE))
+    act(() => result.current.table.filter.setSelectedOnly(true))
+    const refetched = SO_ROWS.slice(5).map((r) => ({ ...r }))
+    act(() => {
+      result.current.setData(refetched)
+      result.current.table.selection.toggle(SO_ROWS[5])
+    })
+    expect(result.current.table.filter.selectedOnly).toBe(true)
+    expect(result.current.table.processedData).toEqual(refetched)
   })
 
   it('without getRowId, a refresh with new row objects turns it off', () => {
