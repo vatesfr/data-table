@@ -1326,6 +1326,16 @@ describe('useTableState — filter.selectedOnly', () => {
     expect(table.processedData.value).toEqual(SO_ROWS)
   })
 
+  it('is a no-op when no selected row is in the data', async () => {
+    const data = shallowRef(SO_ROWS)
+    const table = useTableState(data, COLS)
+    table.selection.toggleAll(FIVE)
+    data.value = SO_ROWS.map((r) => ({ ...r }))
+    await nextTick()
+    table.filter.setSelectedOnly(true)
+    expect(table.filter.selectedOnly.value).toBe(false)
+  })
+
   it('is a no-op when already on: the snapshot is kept', () => {
     const { table } = setup()
     table.selection.toggle(SO_ROWS[1])

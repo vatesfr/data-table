@@ -354,14 +354,14 @@ export function useTableState<TRow extends object>(
       modes: filterModes,
       activeCount: activeFilterCount,
       selectedOnly: selectedSnap !== null,
-      // No-op while on or with nothing selected; page 1, as for any filter edit
+      // No-op while on or with no selected row in the data; page 1, as for any filter edit
       setSelectedOnly: (on: boolean) => {
         if (!on) setSelectedSnap(null)
         // Updaters, not the render's values: a selection or an "off" earlier in the same handler counts
         else
           setSelection((sel) => {
             setSelectedSnap((snap) => {
-              if (snap || !sel.size) return snap
+              if (snap || !selectedOnlyRows(sortedData, sel, sel, getRowId).length) return snap
               setPageState(1)
               return sel
             })

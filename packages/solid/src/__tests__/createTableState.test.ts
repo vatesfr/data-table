@@ -923,6 +923,16 @@ describe('createTableState — filter.selectedOnly', () => {
     })
   })
 
+  it('is a no-op when no selected row is in the data', () => {
+    withRoot(() => {
+      const table = createTableState(SO_ROWS, COLS)
+      table.selection.setAll(FIVE)
+      table.setData(SO_ROWS.map((r) => ({ ...r })))
+      table.filter.setSelectedOnly(true)
+      expect(table.filter.selectedOnly()).toBe(false)
+    })
+  })
+
   it('is a no-op when already on: the snapshot is kept', () => {
     withRoot(() => {
       const table = setup()

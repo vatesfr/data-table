@@ -1504,6 +1504,14 @@ describe('useTableState — filter.selectedOnly', () => {
     expect(result.current.processedData).toEqual(SO_ROWS)
   })
 
+  it('is a no-op when no selected row is in the data', () => {
+    const { result, rerender } = mount()
+    act(() => result.current.selection.toggleAll(FIVE))
+    rerender({ data: SO_ROWS.map((r) => ({ ...r })) })
+    act(() => result.current.filter.setSelectedOnly(true))
+    expect(result.current.filter.selectedOnly).toBe(false)
+  })
+
   it('is a no-op when already on: the snapshot is kept', () => {
     const { result } = setup()
     act(() => result.current.selection.toggle(SO_ROWS[1]))

@@ -91,7 +91,7 @@ export interface DataTableInstance<TRow extends object = Record<string, unknown>
   /**
    * Lists only the selected rows, skipping search and filters (kept for later), e.g. to review
    * them before a bulk action (`table.filter.setSelectedOnly` elsewhere). Rows unticked meanwhile
-   * stay listed; any search, filter or view change turns it off. No-op with nothing selected.
+   * stay listed; any search, filter or view change turns it off. No-op with no selected row in the data.
    */
   setSelectedOnly(on: boolean): void
   isSelectedOnly(): boolean

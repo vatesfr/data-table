@@ -337,11 +337,14 @@ export function createTableState<TRow extends object>(
       modes: filterModes,
       activeCount: activeFilterCount,
       selectedOnly,
-      // No-op while on or with nothing selected; page 1, as for any filter edit
+      // No-op while on or with no selected row in the data; page 1, as for any filter edit
       setSelectedOnly: (on: boolean) => {
         const sel = selection()
         if (!on) setSelectedSnap(null)
-        else if (!selectedSnap() && sel.size)
+        else if (
+          !selectedSnap() &&
+          selectedOnlyRows(sortedData(), sel, sel, getOptions().getRowId).length
+        )
           batch(() => {
             setSelectedSnap(sel)
             setPageState(1)

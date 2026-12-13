@@ -8,7 +8,7 @@ A filter or search can hide selected rows, and nothing shows them: before a bulk
 
 Behaviour:
 
-- Turning it on snapshots the selection. Listed rows: rows of `sortedData` in the snapshot or currently selected (sorted as usual). Search and filters are skipped while on, their state kept, so turning it off restores the view. Page goes to 1. No-op with an empty selection or when already on (no callback either).
+- Turning it on snapshots the selection. Listed rows: rows of `sortedData` in the snapshot or currently selected (sorted as usual). Search and filters are skipped while on, their state kept, so turning it off restores the view. Page goes to 1. No-op when no selected row is in the data (empty selection, or stale rows without `getRowId`) or when already on (no callback either).
 - Selection changes never turn it off: unticking a listed row (one by one, header select-all, `selection.clear()`, vanilla `setSelection([])`) keeps it listed; a row ticked from outside is added. (Review U7, F4: one rule instead of exceptions.)
 - Turned off by: `setSelectedOnly(false)`, the chip's ×, every `filter.*` mutator (`filter.clear()` included), `search.setQuery` (so typing, the search ×, Esc in the search box), `setViewState(...)` (so `clearAll`, saved views, URL popstate). Esc in a non-empty search both turns it off and clears the search: accepted, documented (U8).
 - The listed set becoming empty after a data change (no `getRowId`, or every snapshot id deleted) turns it off, so the body never shows a misleading "No matching rows" and the user's filters aren't lost to its button (U3).
