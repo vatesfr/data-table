@@ -89,6 +89,28 @@ test('UC07.5 on a phone: the pinned Name column stays in view while the table sc
   expect(onTop).toBe(true)
 })
 
+test('UC07.5 on a phone: a header button reached with the arrow keys is not hidden under the pinned column', async ({
+  page,
+  showcase,
+}) => {
+  const { dt } = await showcase('users')
+  const wrap = dt.locator('.dt-table-wrap')
+  const first = dt.locator('thead button.dt-th-sort').first()
+  // The pinned User column's own button: nothing to reveal, no scroll
+  await first.focus()
+  expect(await wrap.evaluate((el) => el.scrollLeft)).toBe(0)
+
+  await page.keyboard.press('End')
+  expect(await wrap.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+  const second = dt.locator('thead th[data-col-key]:nth-child(3) button.dt-th-sort')
+  for (let i = 0; i < 20 && !(await second.evaluate((el) => el === document.activeElement)); i++)
+    await page.keyboard.press('ArrowLeft')
+  await expect(second).toBeFocused()
+  const pinned = (await dt.locator('thead th.dt-pinned').boundingBox())!
+  const button = (await second.boundingBox())!
+  expect(button.x).toBeGreaterThanOrEqual(pinned.x + pinned.width)
+})
+
 test('UC11.2 on a phone: a header menu filters in place, within the screen', async ({
   page,
   section,

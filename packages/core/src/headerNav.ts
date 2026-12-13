@@ -83,8 +83,16 @@ export function rovingHeaderRow(row: HTMLElement): () => void {
     all[next]!.focus()
   }
 
+  // Runs before the browser scrolls the focused item into view, which ignores the sticky pinned
+  // cell (and Chrome's ignores scroll-padding for a partly visible item): scroll it out from under
   function onFocusIn(e: FocusEvent): void {
-    if (isItem(e.target)) makeStop(e.target)
+    if (!isItem(e.target)) return
+    makeStop(e.target)
+    const wrap = row.closest('.dt-table-wrap')
+    const pinned = row.querySelector('.dt-pinned')
+    if (!wrap || !pinned || pinned.contains(e.target)) return
+    const overlap = pinned.getBoundingClientRect().right - e.target.getBoundingClientRect().left
+    if (overlap > 0) wrap.scrollLeft -= overlap
   }
 
   // Safari doesn't focus a clicked button

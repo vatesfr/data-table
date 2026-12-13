@@ -199,4 +199,30 @@ describe('rovingHeaderRow', () => {
     expect(press(sort, 'ArrowRight').defaultPrevented).toBe(false)
     expect(stopsIn(row)).toEqual([sort])
   })
+
+  it('keeps a focused item out from under the pinned cell, except its own', () => {
+    document.body.innerHTML = `<div class="dt-table-wrap"><table><thead><tr>${th('a')}${th('b')}</tr></thead></table></div>`
+    const row = document.querySelector('tr')!
+    const pinned = q('[data-col-key=a]')
+    pinned.classList.add('dt-pinned')
+    const left = (el: HTMLElement, x: number) =>
+      (el.getBoundingClientRect = () => ({ left: x, right: x + 40 }) as DOMRect)
+    left(pinned, 0)
+    stops.push(rovingHeaderRow(row))
+    const wrap = q('.dt-table-wrap')
+    wrap.scrollLeft = 100
+
+    // Already clear of it: no scroll
+    left(q('[data-col-key=b] .dt-th-sort'), 40)
+    q('[data-col-key=b] .dt-th-sort').focus()
+    expect(wrap.scrollLeft).toBe(100)
+    // 30 px under it
+    left(q('[data-col-key=b] [data-col-menu]'), 10)
+    q('[data-col-key=b] [data-col-menu]').focus()
+    expect(wrap.scrollLeft).toBe(70)
+    // The pinned cell's own button
+    left(q('[data-col-key=a] .dt-th-sort'), 0)
+    q('[data-col-key=a] .dt-th-sort').focus()
+    expect(wrap.scrollLeft).toBe(70)
+  })
 })
