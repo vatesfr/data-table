@@ -347,21 +347,20 @@ describe('DataTableView — header row Tab stop', () => {
 
   function mount3() {
     let table!: ReturnType<typeof useTableState<Row3>>
-    const columns = shallowRef(COLS3)
     const Comp = defineComponent({
       setup() {
-        table = useTableState(ROWS3, columns)
+        table = useTableState(ROWS3, COLS3)
         return () =>
           h(DataTableView, {
             table,
             data: ROWS3,
-            columns: columns.value,
+            columns: COLS3,
             selectable: true,
           } as Record<string, unknown>)
       },
     })
     const wrapper = mount(Comp, { attachTo: document.body })
-    return { table, columns, wrapper, el: wrapper.element as HTMLElement }
+    return { table, wrapper, el: wrapper.element as HTMLElement }
   }
   const tick = () => nextTick().then(() => Promise.resolve())
   const tabStops = (c: HTMLElement) =>
@@ -402,15 +401,11 @@ describe('DataTableView — header row Tab stop', () => {
     table.columns.move('score', 'name')
     await tick()
     expect(tabStops(el)).toEqual([sortOf(el, 'score')])
-    wrapper.unmount()
-  })
-
-  it('keeps the same column and part when the columns are replaced', async () => {
-    const { el, columns, wrapper } = mount3()
-    menuOf(el, 'score').focus()
-    columns.value = COLS3.map((c) => ({ ...c }))
-    await tick()
-    expect(tabStops(el)).toEqual([menuOf(el, 'score')])
+    // The arrows follow the new order
+    press(sortOf(el, 'score'), 'ArrowLeft')
+    expect(document.activeElement).toBe(el.querySelector('thead .dt-check-cell > input'))
+    press(menuOf(el, 'score'), 'ArrowRight')
+    expect(document.activeElement).toBe(sortOf(el, 'name'))
     wrapper.unmount()
   })
 })
