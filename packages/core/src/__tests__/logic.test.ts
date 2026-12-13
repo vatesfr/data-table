@@ -598,8 +598,22 @@ describe('filterData / sortData', () => {
       sortData(rows, [{ key, dir }], cols).map((r) => r.id)
     const missing = ['null', 'empty', 'undefined']
     expect(ids('n', 'asc')).toEqual(['zero', 'ten', ...missing])
-    expect(ids('n', 'desc')).toEqual([...missing, 'ten', 'zero'])
+    expect(ids('n', 'desc')).toEqual(['ten', 'zero', ...missing])
     expect(ids('d', 'asc')).toEqual(['zero', 'ten', ...missing])
+    expect(ids('d', 'desc')).toEqual(['ten', 'zero', ...missing])
+  })
+
+  it('sorts unparseable date values last in both directions, keeping their order', () => {
+    const cols = [{ key: 'd', label: 'Date', type: 'date' as const }]
+    const rows = [
+      { id: 'soon', d: 'Coming soon' },
+      { id: 'old', d: '2020-01-01' },
+      { id: 'tba', d: 'TBA' },
+      { id: 'new', d: '2026-01-01' },
+    ]
+    const ids = (dir: 'asc' | 'desc') => sortData(rows, [{ key: 'd', dir }], cols).map((r) => r.id)
+    expect(ids('asc')).toEqual(['old', 'new', 'soon', 'tba'])
+    expect(ids('desc')).toEqual(['new', 'old', 'soon', 'tba'])
   })
 
   it('sorts ascending by string column', () => {
@@ -1244,6 +1258,53 @@ describe('sortWithinGroups', () => {
     const groups = groupData(rows, ['price'], cols)
     const sorted = sortWithinGroups(groups, [{ key: 'price', dir: 'asc' }], ['price'], cols)
     expect(sorted.map((g) => g.key)).toEqual(['0', '20', '100'])
+  })
+
+  it("orders bucketed groups by the column's compare over row values, never over bucket keys", () => {
+    // Written for the column's own "DD/MM/YYYY" values, it can't read the ISO bucket keys; strict,
+    // since V8's lenient Date.parse reads "undefined-undefined-2023-11-01" as a date
+    const parseFr = (v: string) => {
+      const m = /^(\d\d)\/(\d\d)\/(\d{4})$/.exec(v)
+      return m ? Date.parse(`${m[3]}-${m[2]}-${m[1]}`) : NaN
+    }
+    const rank = (v: unknown) => (v === 'Coming soon' ? Infinity : parseFr(String(v)))
+    const col = {
+      key: 'd',
+      label: 'Date',
+      type: 'date' as const,
+      parseDate: parseFr,
+      compare: compareMissingLast((a, b) => rank(a) - rank(b)),
+      groupValue: bucketDatePart('month'),
+    }
+    const rows = [
+      { d: '15/03/2024' },
+      { d: 'Coming soon' },
+      { d: '02/11/2023' },
+      { d: null },
+      { d: '20/01/2025' },
+    ]
+    const keys = (dir: 'asc' | 'desc') =>
+      sortWithinGroups(groupData(rows, ['d'], [col]), [{ key: 'd', dir }], ['d'], [col]).map(
+        (g) => g.key,
+      )
+    expect(keys('asc')).toEqual(['2023-11-01', '2024-03-01', '2025-01-01', 'Coming soon', ''])
+    expect(keys('desc')).toEqual(['Coming soon', '2025-01-01', '2024-03-01', '2023-11-01', ''])
+  })
+
+  it('orders bucketed date groups chronologically without a compare, unparseable keys last', () => {
+    const col = {
+      key: 'd',
+      label: 'Date',
+      type: 'date' as const,
+      groupValue: bucketDatePart('year'),
+    }
+    const rows = [{ d: '2024-03-15' }, { d: 'TBA' }, { d: '2023-11-02' }, { d: '2025-01-20' }]
+    const keys = (dir: 'asc' | 'desc') =>
+      sortWithinGroups(groupData(rows, ['d'], [col]), [{ key: 'd', dir }], ['d'], [col]).map(
+        (g) => g.key,
+      )
+    expect(keys('asc')).toEqual(['2023-01-01', '2024-01-01', '2025-01-01', 'TBA'])
+    expect(keys('desc')).toEqual(['2025-01-01', '2024-01-01', '2023-01-01', 'TBA'])
   })
 
   it("nests multi-level groups by groupBy's own order, not by the entries' relative order within sorts", () => {

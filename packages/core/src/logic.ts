@@ -212,6 +212,21 @@ export function compareMissingLast<T = unknown>(
   }
 }
 
+/** Default comparator for a coerced `type: 'number' | 'date'` value: a missing or unparseable
+ * one (`NaN`, see `cellToNumber`) sorts last in both directions. */
+const compareNumbersMissingLast = compareMissingLast<unknown>(
+  defaultCompare,
+  (v) => typeof v === 'number' && isNaN(v),
+)
+
+/** The comparator ordering `col`'s values: its own `compare`, else a typed or plain default. */
+function compareFnOf<TRow extends object>(
+  col: ColumnDefBase<TRow> | undefined,
+): (a: unknown, b: unknown, dir: SortDir) => number {
+  if (col?.compare) return col.compare
+  return col?.type === 'date' || col?.type === 'number' ? compareNumbersMissingLast : defaultCompare
+}
+
 /**
  * Ready-made `ColumnDefBase.compare` for an ordinal column (`Bronze < Silver < Gold`): values
  * rank by their index in `order`; values missing from it rank after, tied. Under a descending sort
@@ -236,7 +251,7 @@ function sortRows<TRow extends object>(
   colByKey: Map<string, ColumnDefBase<TRow>>,
 ): TRow[] {
   if (sorts.length === 0) return rows
-  const compareFns = sorts.map(({ key }) => colByKey.get(key)?.compare ?? defaultCompare)
+  const compareFns = sorts.map(({ key }) => compareFnOf(colByKey.get(key)))
   const decorated = rows.map((row) => ({
     row,
     values: sorts.map(({ key }) => {
@@ -427,13 +442,20 @@ export function sortWithinGroups<TRow extends object>(
         const dir = dirByGroupKey.get(key)
         if (dir === undefined) continue
         const raw = colByKey.get(key)
-        // A bucketed date key is ISO (`bucketDatePart`), not the column's own `parseDate` format
-        const col = raw?.groupValue && raw.type === 'date' ? { ...raw, parseDate: undefined } : raw
-        const ka = a.keyParts[idx]
-        const kb = b.keyParts[idx]
-        const va = col?.compare ? ka : coerceByType(col, ka)
-        const vb = col?.compare ? kb : coerceByType(col, kb)
-        const cmp = col?.compare ? col.compare(va, vb, dir) : defaultCompare(va, vb)
+        let cmp: number
+        if (raw?.groupValue && raw.compare) {
+          // A bucket key isn't a column value: compare one row value of each group instead
+          cmp = raw.compare(getColumnValue(raw, a.rows[0]), getColumnValue(raw, b.rows[0]), dir)
+        } else {
+          // A bucketed date key is ISO (`bucketDatePart`), not the column's own `parseDate` format
+          const col =
+            raw?.groupValue && raw.type === 'date' ? { ...raw, parseDate: undefined } : raw
+          const ka = a.keyParts[idx]
+          const kb = b.keyParts[idx]
+          const va = col?.compare ? ka : coerceByType(col, ka)
+          const vb = col?.compare ? kb : coerceByType(col, kb)
+          cmp = compareFnOf(col)(va, vb, dir)
+        }
         if (cmp !== 0) return applyDir(cmp, dir)
       }
       return 0
