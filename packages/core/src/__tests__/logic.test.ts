@@ -1325,6 +1325,11 @@ describe('formatNumericRange', () => {
     expect(formatNumericRange(10)('')).toBe('(none)')
     expect(formatNumericRange(10, '', 'Unknown')('')).toBe('Unknown')
   })
+
+  it("defaults the missing-value label to the table's language", () => {
+    expect(formatNumericRange(10)('', LABELS_FR)).toBe('(aucun)')
+    expect(formatNumericRange(10, '', 'Unknown')('', LABELS_FR)).toBe('Unknown')
+  })
 })
 
 describe('numericRangeGroup', () => {
@@ -1412,6 +1417,11 @@ describe('formatDatePart', () => {
   it('renders the missing-value bucket key as missingLabel', () => {
     expect(formatDatePart('month')('')).toBe('(none)')
     expect(formatDatePart('month', 'Unknown')('')).toBe('Unknown')
+  })
+
+  it("defaults the missing-value label to the table's language", () => {
+    expect(formatDatePart('month')('', LABELS_FR)).toBe('(aucun)')
+    expect(formatDatePart('month', 'Unknown')('', LABELS_FR)).toBe('Unknown')
   })
 })
 
@@ -1505,6 +1515,10 @@ describe('formatLogRange', () => {
 
   it('renders the missing-value bucket key as missingLabel', () => {
     expect(formatLogRange()('')).toBe('(none)')
+  })
+
+  it("defaults the missing-value label to the table's language", () => {
+    expect(formatLogRange()('', LABELS_FR)).toBe('(aucun)')
   })
 })
 

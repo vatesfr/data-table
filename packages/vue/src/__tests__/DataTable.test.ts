@@ -288,6 +288,17 @@ describe('DataTable — column align', () => {
     expect(align('id')).toEqual(['', ''])
   })
 
+  it("sets a column's `width` on its header only, as a minimum", () => {
+    const cols: ColumnDef<Row>[] = [{ key: 'name', label: 'Name', width: 160 }]
+    const wrapper = mount(DataTable, { props: { data: ROWS, columns: cols } })
+    const th = wrapper.find('th[data-col-key="name"]').element as HTMLElement
+    expect([th.style.width, th.style.minWidth]).toEqual(['160px', '160px'])
+    const tdWidths = wrapper
+      .findAll('td[data-col-key="name"]')
+      .map((td) => (td.element as HTMLElement).style.width)
+    expect(tdWidths).toEqual(['', ''])
+  })
+
   it("marks a column's header, cells and aggregate cells with `data-col-key`", () => {
     const cols: ColumnDef<Row>[] = [
       { key: 'name', label: 'Name', groupable: true },

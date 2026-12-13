@@ -1926,10 +1926,7 @@ async function onFilterDropdownKeydown(event: KeyboardEvent): Promise<void> {
                   class="dt-td"
                   :class="{ 'dt-pinned': col.pinned }"
                   :data-col-key="col.key"
-                  :style="{
-                    width: col.width ? `${col.width}px` : undefined,
-                    textAlign: getColumnAlign(col),
-                  }"
+                  :style="{ textAlign: getColumnAlign(col) }"
                 >
                   <!--
                     Slot #cell-{key} — custom cell rendering.

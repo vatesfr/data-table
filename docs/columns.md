@@ -14,7 +14,7 @@ Each adapter's own cell/group-header rendering (React `cellValue()`, Vue `cellTe
 
 ## Width
 
-- `width` is a minimum: the header cell gets it as both `width` and `min-width`, since under automatic table layout `width` alone is a hint that columns summing past the scroll area shrink below (a 160 px column rendered ~98 px). The column can still grow with its content; the table scrolls sideways instead of squeezing it. Proven in Chromium by `e2e/b49-column-width-min.spec.ts`.
+- `width` is a minimum: the header cell (not the body cells: the column follows it) gets it as both `width` and `min-width`, since under automatic table layout `width` alone is a hint that columns summing past the scroll area shrink below (a 160 px column rendered ~98 px). The column can still grow with its content; the table scrolls sideways instead of squeezing it. Proven in Chromium by `e2e/b49-column-width-min.spec.ts`.
 
 ## CSS hook
 
@@ -73,3 +73,4 @@ Each header has a ▾ button (`data-col-menu`, an SVG chevron: `HEADER_MENU_TRIG
 - **Role**: a non-modal `role="dialog"` named "<column> options" (`columnMenu`) holding plain buttons, not a `role="menu"`: the Filter flyout holds a search box, checkboxes and buttons, which a menu can't contain. The flyout is a `role="group"` named "Filter" (`CategorySubmenu`'s `groupLabel`).
 - **Keyboard**: label and ▾ are the header's Tab stops; in the panel ↑/↓/Home/End (`moveMenuIndex`) move between items, Esc closes back to ▾, Tab moves through every control in DOM order (the flyout's after Filter), and focus leaving the panel closes it. Group by and Hide can remove the header, so `keepHeaderMenuFocus` moves focus to the ▾ now at the same position.
 - **Filtered marker**: while its column has an active filter (`columnHasActiveFilter`), the ▾ becomes the menu's funnel icon in the info color (`dt-th-menu--filtered`), and its name says so (`columnMenu(column, filtered)`: "Department options, filtered") — shape and name, not color alone.
+- **Hover tint**: the ▾'s hover and open background is its own color at 15% (`color-mix` with `currentColor`), so it stays readable on any `--dt-header-background` (a fixed light tint vanished under the white icon of a dark or brand-colored header).

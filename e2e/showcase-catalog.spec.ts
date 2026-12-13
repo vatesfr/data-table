@@ -35,6 +35,37 @@ test('showcase catalog: hero search narrows rows, row click opens the detail pan
   expect(errors).toEqual([])
 })
 
+test('showcase catalog: a hovered header menu button stays readable on the brand header', async ({
+  showcase,
+}) => {
+  const { dt, errors } = await showcase('catalog')
+  const btn = dt.locator('.dt-th-menu').first()
+  await btn.hover()
+  // The white icon against the hover tint blended over the header
+  const ratio = await btn.evaluate((el) => {
+    // rgb(255 …) or, for a color-mix(), color(srgb 1 … / alpha)
+    const rgba = (c: string) => {
+      const [r, g, b, a] = c.match(/[\d.]+/g)!.map(Number)
+      const k = c.startsWith('color(') ? 255 : 1
+      return [r * k, g * k, b * k, a ?? 1]
+    }
+    const [r, g, b, a] = rgba(getComputedStyle(el).backgroundColor)
+    const [hr, hg, hb] = rgba(getComputedStyle(el.closest('th')!).backgroundColor)
+    const lum = (rgb: number[]) => {
+      const [lr, lg, lb] = rgb.map((v) => {
+        const s = v / 255
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * lr + 0.7152 * lg + 0.0722 * lb
+    }
+    const bg = lum([r * a + hr * (1 - a), g * a + hg * (1 - a), b * a + hb * (1 - a)])
+    const fg = lum(rgba(getComputedStyle(el).color))
+    return (Math.max(bg, fg) + 0.05) / (Math.min(bg, fg) + 0.05)
+  })
+  expect(ratio).toBeGreaterThanOrEqual(3)
+  expect(errors).toEqual([])
+})
+
 test('showcase catalog: cards keep focus on close and show a custom table sort', async ({
   page,
   showcase,
