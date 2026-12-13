@@ -7,6 +7,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Changed
+
+- ⚠️ **BREAKING:** **missing or unparseable numbers and dates sort last in both directions**: on a `type: 'number'` or `'date'` column without a `compare`, empty values and values its `parseDate` can't read (`"TBA"`) now stay at the bottom of a descending sort too, rows and groups alike, instead of coming first. To place them elsewhere, set a `compare`.
+
 ## [0.22.0] - 2026-12-13
 
 ### Added
