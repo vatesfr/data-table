@@ -1730,7 +1730,9 @@ async function onFilterDropdownKeydown(event: KeyboardEvent): Promise<void> {
                 'dt-pinned': col.pinned,
                 'dt-dd-item--drag-over': dragOverColKey === col.key,
               }"
-              :style="{ width: col.width ? `${col.width}px` : undefined }"
+              :style="
+                col.width ? { width: `${col.width}px`, minWidth: `${col.width}px` } : undefined
+              "
               :draggable="menuColKey === col.key ? 'false' : 'true'"
               @dragstart="onColDragStart(col.key)"
               @dragover.prevent="onColDragOver(col.key)"

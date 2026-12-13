@@ -1566,7 +1566,7 @@ export function DataTableView<TRow extends object>({
                         setDragColKey(null)
                         setDragOverColKey(null)
                       }}
-                      style={{ width: col.width }}
+                      style={{ width: col.width, minWidth: col.width }}
                       // Plain click: sort by this column alone, discarding other active sorts.
                       // Shift-click: add this column to the multi-sort (or flip its direction if
                       // it's already in it) — never removes, so it can't surprise-clear a sort or

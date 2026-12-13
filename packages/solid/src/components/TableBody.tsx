@@ -290,7 +290,11 @@ export function TableBody<TRow extends object>(props: TableBodyProps<TRow>) {
                     aria-sort={
                       sortDir() ? (sortDir() === 'asc' ? 'ascending' : 'descending') : undefined
                     }
-                    style={col.width ? { width: `${col.width}px` } : undefined}
+                    style={
+                      col.width
+                        ? { width: `${col.width}px`, 'min-width': `${col.width}px` }
+                        : undefined
+                    }
                     onDragStart={() => setDragColKey(col.key)}
                     onDragEnd={() => {
                       setDragColKey(null)

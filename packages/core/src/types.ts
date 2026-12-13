@@ -60,6 +60,8 @@ export interface ColumnDefBase<TRow extends object = Record<string, unknown>> {
    * the label instead of the bounds. An omitted bound is open.
    */
   rangePresets?: { label: string; min?: number; max?: number }[]
+  /** Minimum width in px (of the header cell's `box-sizing` box): the column never renders
+   * narrower (the table scrolls sideways instead) and may grow with its content. */
   width?: number
   /** `'end'` right-aligns (in left-to-right text) the column's header, cells and aggregate cells, e.g. so a number column's digits line up. Default: `'end'` for `type: 'number'`, else `'start'`. */
   align?: 'start' | 'end'

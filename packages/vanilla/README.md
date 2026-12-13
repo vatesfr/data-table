@@ -428,7 +428,7 @@ interface ColumnDef<TRow extends object> {
   key: string // unique column id; used for row[key] lookup unless `value` is set
   label: string
   type?: 'string' | 'number' | 'date' // controls filter UI: checklist / range / year-month-day tree; default: 'string'
-  width?: number
+  width?: number // minimum width in px; the column may grow, the table scrolls rather than shrink it
   pinned?: boolean // keep at the left edge while the table scrolls sideways; see the columns doc
   value?: (row: TRow) => unknown // compute the cell value from the whole row (also covers aliasing)
   format?: (value: unknown, row: TRow) => string

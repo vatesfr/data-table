@@ -124,7 +124,3 @@ body {
 .selected {
   color: var(--color-text-info);
 }
-
-.nowrap {
-  white-space: nowrap;
-}

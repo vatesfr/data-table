@@ -21,6 +21,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
+- **A column's `width` is now a minimum**: it was only a hint, so when the columns didn't fit, a 160 px column could render ~98 px and wrap. A column now never renders narrower than its `width` (the table scrolls sideways instead) and may still grow with its content; lower a `width` that was set wider than wanted.
 - ⚠️ **BREAKING (Solid, React, Vue):** in `table.groupedData`, a group's `rows` is now the whole group on every page, and the new `pageRows` holds the part rendered on this page (`[]` when collapsed); `sampleRow` is removed. Iterate `pageRows` to render a page's rows, and read `rows[0]` instead of `sampleRow`.
 - ⚠️ **BREAKING:** **date group bucketers read the column's `parseDate`**: `bucketDatePart(part)` and `datePartGroup(part, missingLabel?)` no longer take a `parseDate` argument, so a custom date format is declared once, on the column. Drop the argument: `bucketDatePart('month', parseFr)` becomes `bucketDatePart('month')`, `datePartGroup('month', parseFr, 'None')` becomes `datePartGroup('month', 'None')`. A `groupValue` now also receives the column as its third argument. A custom `groupValue` on a date column must return ISO `YYYY-MM-DD` keys, whatever the column's `parseDate`: other keys no longer sort as dates.
 - ⚠️ **BREAKING (React):** a column's `render` now also draws its group totals, as in Solid and vanilla. Set `aggregateFormat` to keep a plain-text total.
