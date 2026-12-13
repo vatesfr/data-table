@@ -225,4 +225,20 @@ describe('rovingHeaderRow', () => {
     q('[data-col-key=a] .dt-th-sort').focus()
     expect(wrap.scrollLeft).toBe(70)
   })
+
+  it('leaves a focused item before the pinned cell alone', () => {
+    document.body.innerHTML = `<div class="dt-table-wrap"><table><thead><tr>${th('a')}${th('b')}</tr></thead></table></div>`
+    const row = document.querySelector('tr')!
+    // Dragged in front of the pinned column, scrolled less than its width: fully visible
+    const pinned = q('[data-col-key=b]')
+    pinned.classList.add('dt-pinned')
+    pinned.getBoundingClientRect = () => ({ left: 50, right: 130 }) as DOMRect
+    q('[data-col-key=a] [data-col-menu]').getBoundingClientRect = () =>
+      ({ left: 30, right: 45 }) as DOMRect
+    stops.push(rovingHeaderRow(row))
+    const wrap = q('.dt-table-wrap')
+    wrap.scrollLeft = 50
+    q('[data-col-key=a] [data-col-menu]').focus()
+    expect(wrap.scrollLeft).toBe(50)
+  })
 })

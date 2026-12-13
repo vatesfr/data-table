@@ -90,7 +90,9 @@ export function rovingHeaderRow(row: HTMLElement): () => void {
     makeStop(e.target)
     const wrap = row.closest('.dt-table-wrap')
     const pinned = row.querySelector('.dt-pinned')
+    // Only what follows the pinned cell can be under it; a column dragged before it never is
     if (!wrap || !pinned || pinned.contains(e.target)) return
+    if (!(pinned.compareDocumentPosition(e.target) & Node.DOCUMENT_POSITION_FOLLOWING)) return
     const overlap = pinned.getBoundingClientRect().right - e.target.getBoundingClientRect().left
     if (overlap > 0) wrap.scrollLeft -= overlap
   }

@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures'
+import { SHOWCASE_URL, expect, test } from './fixtures'
 import type { Locator, Page } from '@playwright/test'
 
 test.skip(({ isMobile }) => !isMobile, 'phone only')
@@ -109,6 +109,30 @@ test('UC07.5 on a phone: a header button reached with the arrow keys is not hidd
   const pinned = (await dt.locator('thead th.dt-pinned').boundingBox())!
   const button = (await second.boundingBox())!
   expect(button.x).toBeGreaterThanOrEqual(pinned.x + pinned.width)
+})
+
+test('UC07.5 on a phone: a header button left of the pinned column is not scrolled back', async ({
+  page,
+  showcase,
+}) => {
+  await showcase('users')
+  // Role dragged in front of the pinned User column
+  // The encoded view (base64 of compact JSON), no padding nor +/ to escape here
+  const view = btoa(JSON.stringify({ o: ['role', 'name'] }))
+  await page.goto(`${SHOWCASE_URL}/users/?view=${view}`)
+  const dt = page.locator('.dt').first()
+  await expect(dt.locator('thead th[data-col-key]').first()).toHaveAttribute('data-col-key', 'role')
+  const wrap = dt.locator('.dt-table-wrap')
+  await wrap.evaluate((el) => el.scrollBy(30, 0))
+  const roleMenu = dt.getByRole('button', { name: /^Role options/ })
+  const box = (await roleMenu.boundingBox())!
+  const wrapBox = (await wrap.boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(wrapBox.x)
+  // Reached by ArrowLeft from the pinned column's sort button
+  await dt.locator('thead th.dt-pinned button.dt-th-sort').focus()
+  await page.keyboard.press('ArrowLeft')
+  await expect(roleMenu).toBeFocused()
+  expect(await wrap.evaluate((el) => el.scrollLeft)).toBe(30)
 })
 
 test('UC11.2 on a phone: a header menu filters in place, within the screen', async ({
