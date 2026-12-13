@@ -3,6 +3,7 @@ import { computed, ref, toRaw, watch, nextTick, useSlots, onMounted, onBeforeUnm
 import {
   computeAggregate,
   trackWrapWidth,
+  rovingHeaderRow,
   formatAggregate,
   getColumnAlign,
   getColumnValue,
@@ -469,6 +470,10 @@ const wrapRef = ref<HTMLElement | null>(null)
 let stopWrapWidth = () => {}
 onMounted(() => (stopWrapWidth = trackWrapWidth(wrapRef.value!)))
 onBeforeUnmount(() => stopWrapWidth())
+const headerRowRef = ref<HTMLElement | null>(null)
+let stopHeaderNav = () => {}
+onMounted(() => (stopHeaderNav = rovingHeaderRow(headerRowRef.value!)))
+onBeforeUnmount(() => stopHeaderNav())
 // On a phone the toolbar wraps: the toolbar-end slot ends the first line instead of taking a line of its own.
 const endFirst = () => narrowFilter.value && hasSlot('toolbar-end')
 const filterShowValues = ref(false)
@@ -1705,7 +1710,7 @@ async function onFilterDropdownKeydown(event: KeyboardEvent): Promise<void> {
     <div ref="wrapRef" class="dt-table-wrap">
       <table class="dt-table">
         <thead>
-          <tr>
+          <tr ref="headerRowRef">
             <th
               v-if="selectable"
               class="dt-th dt-check-cell"

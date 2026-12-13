@@ -333,3 +333,84 @@ describe('DataTableView — group aggregates', () => {
     expect(slot).not.toHaveBeenCalled()
   })
 })
+
+describe('DataTableView — header row Tab stop', () => {
+  interface Row3 extends Row {
+    dept: string
+  }
+  const COLS3: ColumnDef<Row3>[] = [
+    { key: 'name', label: 'Name' },
+    { key: 'dept', label: 'Dept', sortable: false },
+    { key: 'score', label: 'Score', type: 'number' },
+  ]
+  const ROWS3: Row3[] = ROWS.map((r) => ({ ...r, dept: 'Eng' }))
+
+  function mount3() {
+    let table!: ReturnType<typeof useTableState<Row3>>
+    const columns = shallowRef(COLS3)
+    const Comp = defineComponent({
+      setup() {
+        table = useTableState(ROWS3, columns)
+        return () =>
+          h(DataTableView, {
+            table,
+            data: ROWS3,
+            columns: columns.value,
+            selectable: true,
+          } as Record<string, unknown>)
+      },
+    })
+    const wrapper = mount(Comp, { attachTo: document.body })
+    return { table, columns, wrapper, el: wrapper.element as HTMLElement }
+  }
+  const tick = () => nextTick().then(() => Promise.resolve())
+  const tabStops = (c: HTMLElement) =>
+    [...c.querySelectorAll<HTMLElement>('thead :is(button, input, a[href], [tabindex])')].filter(
+      (el) => el.tabIndex === 0,
+    )
+  const sortOf = (c: HTMLElement, key: string) =>
+    c.querySelector<HTMLElement>(`th[data-col-key="${key}"] button.dt-th-sort`)!
+  const menuOf = (c: HTMLElement, key: string) =>
+    c.querySelector<HTMLElement>(`th[data-col-key="${key}"] [data-col-menu]`)!
+  const press = (el: HTMLElement, key: string) =>
+    el.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+
+  it('is one Tab stop, on the first sort button, skipping a non-sortable label', () => {
+    const { el, wrapper } = mount3()
+    expect(tabStops(el)).toEqual([sortOf(el, 'name')])
+    expect(el.querySelector('span.dt-th-sort')!.hasAttribute('tabindex')).toBe(false)
+    wrapper.unmount()
+  })
+
+  it('moves with ArrowRight, Home and End', () => {
+    const { el, wrapper } = mount3()
+    press(sortOf(el, 'name'), 'ArrowRight')
+    expect(document.activeElement).toBe(menuOf(el, 'name'))
+    press(menuOf(el, 'name'), 'ArrowRight')
+    expect(document.activeElement).toBe(menuOf(el, 'dept'))
+    press(menuOf(el, 'dept'), 'Home')
+    expect(document.activeElement).toBe(el.querySelector('thead .dt-check-cell > input'))
+    press(document.activeElement as HTMLElement, 'End')
+    expect(document.activeElement).toBe(menuOf(el, 'score'))
+    expect(tabStops(el)).toEqual([menuOf(el, 'score')])
+    wrapper.unmount()
+  })
+
+  it('follows a moved column', async () => {
+    const { el, table, wrapper } = mount3()
+    sortOf(el, 'score').focus()
+    table.columns.move('score', 'name')
+    await tick()
+    expect(tabStops(el)).toEqual([sortOf(el, 'score')])
+    wrapper.unmount()
+  })
+
+  it('keeps the same column and part when the columns are replaced', async () => {
+    const { el, columns, wrapper } = mount3()
+    menuOf(el, 'score').focus()
+    columns.value = COLS3.map((c) => ({ ...c }))
+    await tick()
+    expect(tabStops(el)).toEqual([menuOf(el, 'score')])
+    wrapper.unmount()
+  })
+})
