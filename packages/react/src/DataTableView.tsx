@@ -337,6 +337,8 @@ export function DataTableView<TRow extends object>({
     activeCount: activeFilterCount,
     clearColumn: clearColumnFilter,
     clear: clearFilters,
+    selectedOnly,
+    setSelectedOnly,
   } = table.filter
   const exclusionKeys = exclusionValueKeys(data, columns, filters, excludeFilters)
   const exclusionAllValues = useMemo(
@@ -745,8 +747,8 @@ export function DataTableView<TRow extends object>({
     }
   }
 
-  // Apart from `initialViewState`, which "Clear all" returns to
-  const canClearAll = isViewClearable(table.getViewState())
+  // Apart from `initialViewState`, which "Clear all" returns to; selected only isn't in the view state
+  const canClearAll = isViewClearable(table.getViewState()) || selectedOnly
   const hasAggregates = activeColumns.some((c) => c.aggregate !== undefined)
   const toolbarEndEl = hasToolbarEnd && <div className="dt-toolbar-end">{toolbarEnd}</div>
   // The divider separates the shape controls from the find ones: only drawn with both sides
@@ -1478,6 +1480,13 @@ export function DataTableView<TRow extends object>({
                 {chipX(L.clearColumnFilter, () => clearColumnFilter(key, 'range'))}
               </span>
             ))}
+        {selectedOnly && (
+          // A span body: unlike the other chips, there's no dropdown for it to open (docs/toolbar.md)
+          <span className="dt-chip dt-chip--filter dt-chip--selected-only">
+            <span className="dt-chip-body">{L.selectedOnly}</span>
+            {chipX(L.showAllRows, () => setSelectedOnly(false))}
+          </span>
+        )}
         <span className="dt-stats">
           {L.rowCount(processedData.length, data.length)}
           {groupBy.length > 0 && L.groupCount(countGroups(visibleItems))}

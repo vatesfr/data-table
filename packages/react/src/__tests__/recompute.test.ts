@@ -59,6 +59,25 @@ describe('useTableState — pipeline recomputes', () => {
     expect(vi.mocked(logic.groupData)).toHaveBeenCalledTimes(1)
     expect(result.current.sort.entries).toEqual([{ key: 'name', dir: 'asc' }])
   })
+  it('selected only: a tick filters nothing while off, and only lists while on', () => {
+    const { result } = renderHook(() => useTableState(ROWS, COLS))
+    vi.clearAllMocks()
+
+    act(() => result.current.selection.toggle(ROWS[0]))
+    expect(vi.mocked(logic.filterData)).not.toHaveBeenCalled()
+    expect(vi.mocked(logic.selectedOnlyRows)).not.toHaveBeenCalled()
+
+    act(() => result.current.filter.setSelectedOnly(true))
+    vi.clearAllMocks()
+    act(() => result.current.selection.toggle(ROWS[1]))
+    expect(result.current.processedData).toEqual(ROWS.slice(0, 2))
+    expect(vi.mocked(logic.selectedOnlyRows)).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(logic.sortData)).not.toHaveBeenCalled()
+
+    vi.clearAllMocks()
+    act(() => result.current.filter.cycleValue('name', 'n1'))
+    expect(vi.mocked(logic.filterData)).toHaveBeenCalledTimes(1)
+  })
   it('a value-search keystroke in the filter pane rescans no rows', () => {
     const { getByText, container } = render(
       createElement(DataTable<Row>, { data: ROWS, columns: COLS }),
