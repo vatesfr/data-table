@@ -4,7 +4,7 @@
 
 Code health items (simplicity, duplication, maintainability, dev loop) from `vflow:optimize` reviews; UX items live in [improvements](improvements.md). A fix closes its item in one commit naming its `B<n>`, and removes it here. Line counts are reviewer estimates.
 
-Next free ID: **B58** (IDs are never reused; `npm run check:docs` checks it against the file's history).
+Next free ID: **B59** (IDs are never reused; `npm run check:docs` checks it against the file's history).
 
 Impact: **high** (a use case or a common need is blocked or worked around) · **medium** · **low**. Effort: **S** (core or one token) · **M** (every adapter) · **L** (a new structure). Pick high impact, low effort first.
 
@@ -12,6 +12,7 @@ Impact: **high** (a use case or a common need is blocked or worked around) · **
 
 - **B14 · low · S** — dropdown drag-reorder row lookup (`react/src/hooks/useDropdownReorder.ts`, `vue/src/composables/useDropdownReorder.ts`, `solid/src/dragReorder.ts`) still copied 3×. A core `resolveDropdownDragRow(root, {target, clientY}, attr)` measured core +64 B against adapters −42 to −66 B gzip, so the Vue, Solid and vanilla totals grew. Direction: retry only with a more compact signature, measured with `node scripts/size-diff.mjs`.
 - **B24 · low · S** — root `package.json` `test` runs 5 vitest processes in sequence. A root `vitest.config.ts` with `projects: ['packages/*/vitest.config.ts']` ran the test step in 12 s instead of 15–17 s with the same 2,063 tests, but stage 1 of `check.mjs --staged` stayed at 15–17 s, bound by its other parallel steps. Direction: retry once type-check or build gets faster.
+- **B58 · low · M** — no supported way to animate rows sliding to their new place when sort, filters or grouping change. A consumer animates it itself, reading the private `data-row-key` (Solid/vanilla only) and listening to every pointerdown/keydown, since nothing fires before a view change re-renders. Direction: an opt-in built-in row-move animation in every adapter (preferred), or a public pre-render hook plus a documented row id → `<tr>` lookup.
 
 ## Showcase limits
 
