@@ -23,3 +23,13 @@ Each package has its own Vitest setup under `src/__tests__/`:
 - `fixtures.ts`'s `section(id)` opens the demo with cleared storage and returns the table after that section's heading.
 - One worker: pages on `#huge-dataset` hold 200k rows ([pitfalls](pitfalls.md)).
 - First run on a machine: `npx playwright install chromium`. Failures keep a trace in `.playwright-e2e/` (open one with Playwright's trace viewer).
+
+## Git hooks and checks
+
+- **pre-commit** (husky), in order:
+  - `scripts/check-changelog.mjs` fails if the staged `CHANGELOG.md`'s Unreleased section repeats a subsection, uses one outside Keep a Changelog's or has a BREAKING entry without its ⚠️, or if `packages/*/src/` or `demo/*/src/` changed outside `__tests__/` without a `CHANGELOG.md` change. `SKIP_CHANGELOG=1 git commit` skips only the missing-entry check, for a commit that genuinely needs none or an amend whose commit already has its entry (the check only sees the staged diff).
+  - lint-staged (`lint-staged.config.mjs`): Prettier, ESLint `--fix`, then `scripts/check.mjs --staged`: `check`'s steps minus lint, format and e2e, or only the doc checks when only `*.md`, `docs/` or `.claude/` is staged; `--hide-all` so they see the commit, not unstaged edits or untracked files.
+  - `git diff --cached --check`: whitespace errors, conflict markers.
+- **post-merge/post-checkout** run `npm ci` when `package-lock.json` changes; `post-checkout` also in a new worktree, including Claude Code's: a `WorktreeCreate` hook (`scripts/hooks/worktree-create.mjs`) creates them with plain `git worktree add`, since Claude Code's own creation skips git hooks.
+- Hooks install via `npm install` (`prepare`); a Claude Code hook (`scripts/hooks/deny-no-verify.mjs`) denies skipping them.
+- **`npm run check:docs`** fails when a code span in `docs/*.md`, CLAUDE.md or a skill names something absent from the code, or when those docs or a README link to a missing file or heading, or name a missing `npm run` script or `scripts/` path, or when a backlog ID is reused, an open `B<n>` lacks its impact · effort tag or a showcase `Limit: B<n>` names no open item. List intentional mentions (removed or external names, link targets, paths) in a `<!-- check-docs-ignore: … -->` comment in that doc.
