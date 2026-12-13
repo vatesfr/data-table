@@ -442,6 +442,14 @@ export function sortWithinGroups<TRow extends object>(
   return result
 }
 
+/** A bucket formatter's "no value" header: the caller's label, else the table's, else English. */
+function missingLabelOf(
+  missingLabel: string | undefined,
+  labels: Pick<DataTableLabels, 'emptyValue'> | undefined,
+): string {
+  return missingLabel ?? labels?.emptyValue ?? '(none)'
+}
+
 /**
  * Ready-made `groupValue` bucketing function for a `type: 'number'` column: rounds a value down
  * to the start of its `step`-wide range (e.g. `bucketNumericRange(10)(47) === 40`), so a
@@ -466,17 +474,18 @@ export function bucketNumericRange(step: number): (value: unknown) => number | n
 
 /**
  * Formats a `bucketNumericRange(step)` key as `"<lower>–<upper><unit>"`, e.g. `"40–50%"`.
- * `missingLabel` renders the "no value" group (see `bucketNumericRange`); a keyPart that didn't
+ * `missingLabel` renders the "no value" group (see `bucketNumericRange`; default: the table's
+ * `labels.emptyValue`); a keyPart that didn't
  * come from `bucketNumericRange` and isn't a number is returned unchanged rather than replaced,
  * on the assumption it's meaningful raw text from some other source.
  */
 export function formatNumericRange(
   step: number,
   unit = '',
-  missingLabel = '(none)',
-): (keyPart: string) => string {
-  return (keyPart: string) => {
-    if (keyPart === '') return missingLabel
+  missingLabel?: string,
+): (keyPart: string, labels?: Pick<DataTableLabels, 'emptyValue'>) => string {
+  return (keyPart, labels) => {
+    if (keyPart === '') return missingLabelOf(missingLabel, labels)
     const n = Number(keyPart)
     return isNaN(n) ? keyPart : `${n}–${n + step}${unit}`
   }
@@ -489,8 +498,11 @@ export function formatNumericRange(
 export function numericRangeGroup(
   step: number,
   unit = '',
-  missingLabel = '(none)',
-): { groupValue: (value: unknown) => number | null; groupFormat: (keyPart: string) => string } {
+  missingLabel?: string,
+): {
+  groupValue: (value: unknown) => number | null
+  groupFormat: ReturnType<typeof formatNumericRange>
+} {
   return {
     groupValue: bucketNumericRange(step),
     groupFormat: formatNumericRange(step, unit, missingLabel),
@@ -531,13 +543,13 @@ export function bucketDatePart(
 
 /** Formats a `bucketDatePart(part)` ISO key for display, e.g. `"2024-05-01"` -> `"May 2024"` for
  * `'month'`, in the table's language (`labels.formatDate`; the browser's without labels).
- * `missingLabel` renders the "no value" group (see `bucketDatePart`). */
+ * `missingLabel` renders the "no value" group (see `bucketDatePart`; default: `labels.emptyValue`). */
 export function formatDatePart(
   part: DatePart,
-  missingLabel = '(none)',
-): (keyPart: string, labels?: Pick<DataTableLabels, 'formatDate'>) => string {
+  missingLabel?: string,
+): (keyPart: string, labels?: Pick<DataTableLabels, 'formatDate' | 'emptyValue'>) => string {
   return (keyPart, labels) => {
-    if (keyPart === '') return missingLabel
+    if (keyPart === '') return missingLabelOf(missingLabel, labels)
     const d = new Date(defaultParseDate(keyPart))
     if (isNaN(d.getTime())) return keyPart
     if (part === 'year') return String(d.getFullYear())
@@ -554,7 +566,7 @@ export function formatDatePart(
  * `{ key: 'releaseDate', ...datePartGroup('month') }`. */
 export function datePartGroup(
   part: DatePart,
-  missingLabel = '(none)',
+  missingLabel?: string,
 ): {
   groupValue: ReturnType<typeof bucketDatePart>
   groupFormat: ReturnType<typeof formatDatePart>
@@ -649,16 +661,16 @@ export function bucketLogRange(options: LogRangeOptions = {}): (value: unknown) 
 
 /** Formats a `bucketLogRange(options)` key as `"<lower>–<upper><unit>"` (e.g. `"3–10"`,
  * `"300k–1M"`), or `"<<min><unit>"` for the below-`min` bucket. Same `options` as the bucketer;
- * `missingLabel` renders the "no value" group. */
+ * `missingLabel` renders the "no value" group (default: `labels.emptyValue`). */
 export function formatLogRange(
   options: LogRangeOptions = {},
   unit = '',
-  missingLabel = '(none)',
-): (keyPart: string) => string {
+  missingLabel?: string,
+): (keyPart: string, labels?: Pick<DataTableLabels, 'emptyValue'>) => string {
   const { base = 10, min = 1 } = options
   const divisions = sortedDivisions(options.divisions)
-  return (keyPart: string) => {
-    if (keyPart === '') return missingLabel
+  return (keyPart, labels) => {
+    if (keyPart === '') return missingLabelOf(missingLabel, labels)
     const n = Number(keyPart)
     if (isNaN(n)) return keyPart
     if (n === BELOW_LOG_MIN) return `<${formatLogMagnitude(min)}${unit}`
@@ -673,8 +685,11 @@ export function formatLogRange(
 export function logRangeGroup(
   options: LogRangeOptions = {},
   unit = '',
-  missingLabel = '(none)',
-): { groupValue: (value: unknown) => number | null; groupFormat: (keyPart: string) => string } {
+  missingLabel?: string,
+): {
+  groupValue: (value: unknown) => number | null
+  groupFormat: ReturnType<typeof formatLogRange>
+} {
   return {
     groupValue: bucketLogRange(options),
     groupFormat: formatLogRange(options, unit, missingLabel),
