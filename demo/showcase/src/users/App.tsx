@@ -245,24 +245,16 @@ export function App() {
     updateSelected(`Role set to ${role}`, (u) =>
       u.role === 'Owner' || u.role === role ? undefined : { role },
     )
-  const jumpToRows = () => {
-    const first = table.processedData()[0]
-    if (first) table.focus.moveTo(first, { focus: true })
-  }
 
   return (
     <Shell
       title="User directory"
-      context="150 accounts of a SaaS workspace. Pick a saved view or save your own; the current view survives a reload. The language menu switches the table's built-in labels (toolbar, menus, pager); column headers and data belong to the app and stay in English. Select users for bulk actions, also from the keyboard: Tab to “Jump to rows” (or through the headers), ↑/↓ to move, Space to select (Shift+↑/↓ extends); the actions appear in the toolbar above the headers."
+      context="150 accounts of a SaaS workspace. Pick a saved view or save your own; the current view survives a reload. The language menu switches the table's built-in labels (toolbar, menus, pager); column headers and data belong to the app and stay in English. Select users for bulk actions, also from the keyboard: the header row is one Tab stop (←/→ move between its buttons), the rows the next; ↑/↓ to move, Space to select (Shift+↑/↓ extends); the actions appear in the toolbar above the headers."
       source={source}
     >
       <section class="panel" aria-label="Users">
         <div class="panel-bar">
           <h2 class="panel-title">{activeView() ?? 'Custom view'}</h2>
-          {/* Limit: B43 — two Tab stops per column header before the rows, no built-in skip */}
-          <button class="btn skip" onClick={jumpToRows}>
-            Jump to rows
-          </button>
           <ViewsMenu
             views={[...BUILT_IN_VIEWS, ...saved()]}
             active={activeView()}

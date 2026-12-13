@@ -70,6 +70,7 @@ What people do with a table built on this library, end to end — the yardstick 
 3. Space selects, Shift+↑/↓ extends; Enter on a group header collapses it, on a row (`#row-click`) clicks it.
 4. Reach the active-bar chips and remove one; focus lands somewhere sensible.
 5. Reorder a column from the Columns dropdown with Alt+↑/↓.
+6. Tab from Search to the header row: one stop, the first sort button; ←/→/Home/End move between its buttons, Enter sorts, Esc from a ▾ menu comes back to its ▾; Tab goes on to the rows, Shift+Tab back to the last header button.
 
 **Edges**: focus after a dropdown closes, a chip is removed, a group collapses over the focused row, or a page changes.
 
