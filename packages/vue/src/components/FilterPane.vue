@@ -413,6 +413,7 @@ async function onKeydown(event: KeyboardEvent): Promise<void> {
           :selected="filters[col.key] ?? new Set()"
           :counts="valueCounts"
           :format-count="L.formatCount"
+          :format-date="L.formatDate"
           :expanded="expanded"
           :search-active="searchTerm !== ''"
           @toggle-node="onDateNodeClick"

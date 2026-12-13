@@ -45,6 +45,7 @@ import {
   exclusionValueKeys,
   exclusionValues,
   injectStyles,
+  countGroups,
 } from '@vates/data-table-core/internal'
 import { type SortEntry } from '@vates/data-table-core'
 import type { ColumnDef, DataTableViewProps } from './types'
@@ -176,9 +177,7 @@ function groupCollapsed(key: string): boolean {
   return isGroupCollapsed(collapsedGroups.value, key, defaultGroupsCollapsed.value)
 }
 
-// Distinct group count on this page — not `groupedData.length`, since a group split across a
-// page boundary contributes a second ("continued") chunk that shouldn't be double-counted.
-const pageGroupCount = computed(() => new Set(groupedData.value.map((g) => g.key)).size)
+const groupCount = computed(() => countGroups(visibleItems.value))
 
 // Read once on purpose: the starting size, kept among the choices (U27)
 const initialPageSize = pageSize.value
@@ -564,7 +563,7 @@ function groupRawValue(group: PagedGroup<TRow>, key: string, i: number): unknown
  */
 function groupBucketLabel(group: PagedGroup<TRow>, key: string, i: number): string {
   const col = findCol(key)
-  return col?.groupFormat?.(group.keyParts[i]) ?? group.keyParts[i]
+  return col?.groupFormat?.(group.keyParts[i], L.value) ?? group.keyParts[i]
 }
 
 function hasSlot(name: string): boolean {
@@ -1698,7 +1697,7 @@ async function onFilterDropdownKeydown(event: KeyboardEvent): Promise<void> {
       </template>
       <span class="dt-stats">
         {{ L.rowCount(processedData.length, data.length) }}
-        <template v-if="groupBy.length > 0">{{ L.groupCount(pageGroupCount) }}</template>
+        <template v-if="groupBy.length > 0">{{ L.groupCount(groupCount) }}</template>
       </span>
     </div>
 
@@ -1731,7 +1730,9 @@ async function onFilterDropdownKeydown(event: KeyboardEvent): Promise<void> {
                 'dt-pinned': col.pinned,
                 'dt-dd-item--drag-over': dragOverColKey === col.key,
               }"
-              :style="{ width: col.width ? `${col.width}px` : undefined }"
+              :style="
+                col.width ? { width: `${col.width}px`, minWidth: `${col.width}px` } : undefined
+              "
               :draggable="menuColKey === col.key ? 'false' : 'true'"
               @dragstart="onColDragStart(col.key)"
               @dragover.prevent="onColDragOver(col.key)"
@@ -1798,7 +1799,7 @@ async function onFilterDropdownKeydown(event: KeyboardEvent): Promise<void> {
                       type="checkbox"
                       :checked="isGroupAllSelected(group.rows)"
                       :aria-label="
-                        L.selectGroup(groupText(columns, groupBy, group.keyParts, group.rows[0]))
+                        L.selectGroup(groupText(columns, groupBy, group.keyParts, group.rows[0], L))
                       "
                       @change="toggleSelectAll(group.rows)"
                     />
@@ -1810,7 +1811,7 @@ async function onFilterDropdownKeydown(event: KeyboardEvent): Promise<void> {
                     class="dt-group-arrow dt-group-toggle"
                     :tabindex="isFocusTarget({ kind: 'group', key: group.key! }) ? 0 : -1"
                     :aria-expanded="!groupCollapsed(group.key!)"
-                    :aria-label="groupText(columns, groupBy, group.keyParts, group.rows[0])"
+                    :aria-label="groupText(columns, groupBy, group.keyParts, group.rows[0], L)"
                   >
                     {{ groupCollapsed(group.key!) ? '▶' : '▼' }}
                   </button>

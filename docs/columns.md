@@ -12,6 +12,10 @@ Each adapter's own cell/group-header rendering (React `cellValue()`, Vue `cellTe
 - Its header puts a flex spacer (`.dt-th-spacer`) before the label: the menu button's `margin-left: auto` would absorb a `justify-content`.
 - No `'center'`: nothing needs it yet, and centering beside the menu button would need a second spacer.
 
+## Width
+
+- `width` is a minimum: the header cell gets it as both `width` and `min-width`, since under automatic table layout `width` alone is a hint that columns summing past the scroll area shrink below (a 160 px column rendered ~98 px). The column can still grow with its content; the table scrolls sideways instead of squeezing it. Proven in Chromium by `e2e/b49-column-width-min.spec.ts`.
+
 ## CSS hook
 
 - Every column cell (header, body, aggregate) carries `data-col-key`, so app CSS can target a column without matching its content.

@@ -76,7 +76,7 @@
         "dist/logic-*.js"
       ],
       "gzip": true,
-      "limit": "19.08 KB"
+      "limit": "19.23 KB"
     }
   ],
   "devDependencies": {

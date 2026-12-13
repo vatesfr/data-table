@@ -722,6 +722,20 @@ describe('createDataTable (grouping, group dropdown, pagination+grouping, search
     )
     expect(container.querySelector<HTMLInputElement>('.dt-search-input')!.value).toBe('')
   })
+
+  // --- setSearchQuery ---
+
+  it('setSearchQuery searches without resetting the rest of the view', () => {
+    const instance = createDataTable(container, { data: ROWS, columns: COLS })
+    instance.setViewState({ sorts: [{ key: 'score', dir: 'desc' }] })
+    instance.setSearchQuery('ali')
+    expect(instance.getViewState()).toMatchObject({
+      searchQuery: 'ali',
+      sorts: [{ key: 'score', dir: 'desc' }],
+    })
+    expect(instance.getProcessedData().map((r) => r.name)).toEqual(['Alice'])
+    expect(container.querySelector<HTMLInputElement>('.dt-search-input')!.value).toBe('ali')
+  })
 })
 
 // PRUNED:

@@ -2,6 +2,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, cleanup, fireEvent, screen } from '@testing-library/react'
 import { DataTable } from '../DataTable'
 import type { ColumnDef } from '../types'
+import { LABELS_FR } from '@vates/data-table-core'
 import { stubMatchMedia } from '../../../core/src/__tests__/stubMatchMedia'
 
 interface Row {
@@ -3031,6 +3032,43 @@ describe('DataTable — bucketed grouping (groupValue/groupFormat)', () => {
     // scores 90 and 60 bucket to 80 and 60 -> "80–100" and "60–80"
     expect(container.textContent).toContain('80–100')
     expect(container.textContent).toContain('60–80')
+  })
+
+  it("hands groupFormat the table's labels", () => {
+    const cols: ColumnDef<Row>[] = [
+      {
+        key: 'name',
+        label: 'Name',
+        groupable: true,
+        groupValue: (v) => v,
+        groupFormat: (k, L) => L.formatDate(new Date(2024, 4, 1), { month: 'long' }) + k,
+      },
+    ]
+    const { container } = render(
+      <DataTable
+        data={ROWS}
+        columns={cols}
+        labels={LABELS_FR}
+        initialViewState={{ groupBy: ['name'] }}
+      />,
+    )
+    expect(container.querySelector('.dt-group-text')!.textContent).toContain('mai')
+  })
+})
+
+describe('DataTable — group count (U42)', () => {
+  it('counts the groups on every page, like the row count beside it', () => {
+    const rows = ['Eng', 'HR', 'Ops', 'Sales'].map((name, id) => ({ id, name, score: id }))
+    const cols: ColumnDef<Row>[] = [{ key: 'name', label: 'Name', groupable: true }]
+    const { container } = render(
+      <DataTable
+        data={rows}
+        columns={cols}
+        initialViewState={{ groupBy: ['name'], pageSize: 2 }}
+      />,
+    )
+    expect(container.querySelectorAll('.dt-group-row')).toHaveLength(2)
+    expect(container.querySelector('.dt-stats')!.textContent).toContain('· 4 groups')
   })
 })
 

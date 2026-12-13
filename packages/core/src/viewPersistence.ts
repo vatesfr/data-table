@@ -57,6 +57,21 @@ export function writeViewToUrlParam(paramName: string, view: TableViewState): vo
   window.history.replaceState(null, '', url)
 }
 
+const liveUrlParams: Record<string, number> = {}
+
+/**
+ * Registers a live table synced to `paramName`, warning when another one already is: both would
+ * overwrite each other's view in the URL. Returns the release to call once, when the table goes away.
+ */
+export function claimUrlParam(paramName: string): () => void {
+  if (liveUrlParams[paramName] > 0)
+    console.warn(
+      `@vates/data-table: two tables sync to URL param "${paramName}"; give each its own paramName`,
+    )
+  liveUrlParams[paramName] = (liveUrlParams[paramName] ?? 0) + 1
+  return () => void liveUrlParams[paramName]--
+}
+
 export interface ResetViewOptions {
   /** localStorage key used for this table's persisted view, if any. */
   storageKey?: string

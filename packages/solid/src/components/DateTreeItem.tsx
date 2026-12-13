@@ -7,6 +7,7 @@ import {
   applyCheckboxState,
   deferCheckboxCorrection,
 } from '@vates/data-table-core/internal'
+import type { DataTableLabels } from '@vates/data-table-core'
 
 interface DateTreeItemProps {
   node: DateTreeNode
@@ -14,6 +15,7 @@ interface DateTreeItemProps {
   selected: Set<string>
   counts: Map<string, number>
   formatCount: (n: number) => string
+  formatDate: DataTableLabels['formatDate']
   expanded: Set<string>
   // Force-expands every node while the column's value search is active
   searchActive: boolean
@@ -27,7 +29,7 @@ export function DateTreeItem(props: DateTreeItemProps) {
   const state = () => getDateTreeNodeState(props.node, props.selected)
   const expanded = () => props.searchActive || props.expanded.has(props.node.path)
   const count = () => sumDateTreeNodeCount(props.node, props.counts)
-  const label = () => formatDateTreeLabel(props.node.key, props.depth)
+  const label = () => formatDateTreeLabel(props.node.key, props.depth, props.formatDate)
 
   // An effect, not a ref callback: `.indeterminate` is a DOM property that must follow `state()`
   let checkboxEl: HTMLInputElement | undefined
@@ -75,6 +77,7 @@ export function DateTreeItem(props: DateTreeItemProps) {
               selected={props.selected}
               counts={props.counts}
               formatCount={props.formatCount}
+              formatDate={props.formatDate}
               expanded={props.expanded}
               searchActive={props.searchActive}
               onToggleExpand={props.onToggleExpand}

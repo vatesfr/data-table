@@ -18,11 +18,6 @@ function powerDot(power: Power) {
   return <span class={`power power--${power.toLowerCase()}`}>{power}</span>
 }
 
-// Limit: B49 — a column `width` is only a hint, so cells keep themselves on one line
-function oneLine(text: string) {
-  return <span class="nowrap">{text}</span>
-}
-
 function cpuBar(cpu: number | null) {
   if (cpu == null) return <span class="muted">—</span>
   const level = cpu >= 90 ? 'hot' : cpu >= 70 ? 'warm' : 'ok'
@@ -35,7 +30,8 @@ function cpuBar(cpu: number | null) {
 }
 
 const COLUMNS: ColumnDef<Vm>[] = [
-  { key: 'name', label: 'Name', pinned: true, render: (_, vm) => oneLine(vm.name) },
+  // Widths fit the longest value, so names and OS stay on one line
+  { key: 'name', label: 'Name', pinned: true, width: 150 },
   {
     key: 'power',
     label: 'Power',
@@ -60,7 +56,7 @@ const COLUMNS: ColumnDef<Vm>[] = [
     label: 'OS',
     groupable: true,
     category: 'Placement',
-    render: (_, vm) => oneLine(vm.os),
+    width: 120,
   },
   { key: 'vcpus', label: 'vCPU', type: 'number', aggregate: 'sum', category: 'Resources' },
   {

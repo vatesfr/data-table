@@ -107,6 +107,39 @@ describe('ActiveBar — chip button labels', () => {
   })
 })
 
+describe('ActiveBar — group count (U42)', () => {
+  it('counts the groups on every page, like the row count beside it', () => {
+    const rows = ['Eng', 'HR', 'Ops', 'Sales'].map((dept, id) => ({
+      id,
+      name: `P${id}`,
+      dept,
+      score: id,
+    }))
+    const container = document.createElement('div')
+    let table!: ReturnType<typeof createTableState<Row>>
+    const dispose = createRoot((d) => {
+      table = createTableState(rows, COLS, { initialViewState: { groupBy: ['dept'], pageSize: 2 } })
+      render(
+        () => (
+          <ActiveBar
+            table={table}
+            columns={COLS}
+            groupableCols={[]}
+            totalRows={rows.length}
+            onOpenGroup={() => {}}
+            onOpenFilter={() => {}}
+          />
+        ),
+        container,
+      )
+      return d
+    })
+    expect(table.groupedData()).toHaveLength(2)
+    expect(container.querySelector('.dt-stats')!.textContent).toContain('· 4 groups')
+    dispose()
+  })
+})
+
 describe('ActiveBar — exclusion chip wording (U18)', () => {
   function mountDepts() {
     const rows = ['Eng', 'HR', 'Ops', 'Sales'].map((dept, i) => ({

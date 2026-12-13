@@ -19,7 +19,6 @@ Seeded 2026-10-04 from issues reported by a consumer app, each reproduced on the
 ## Active bar
 
 - **U39 · polish · UC07** — at 390 px the active bar wraps to two lines once a column is grouped and one more sort is set: grouped by Status, sorted by Status then Name, the Solid demo's chips (84 + 81 + 80 px) and stats (128 px) overflow its 342 px bar. The stats ("20 / 20 rows · 2 groups") are the widest item; a label-less `↑ ×` sort chip for the grouped column (43 px) still needs 353 px. Consider shorter stats on narrow viewports. Seen in Solid.
-- **U42 · minor · UC02** — the stats' "· 1 group" counts the current page's groups (`pageGroupCount`, deliberate per [pagination](pagination.md)) next to a row count covering every page, so it reads as a wrong total: the showcase's infra shows "1500 / 1500 rows · 1 group" with 4 pools, its ledger "1 groupe" over 24 months. Say it's per page, or count all groups. Seen in Solid.
 
 ## Grouping
 

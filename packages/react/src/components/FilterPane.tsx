@@ -407,7 +407,7 @@ export function FilterPane<TRow extends object>({
       const state = getDateTreeNodeState(node, filters[colKey] ?? new Set())
       const isLeaf = node.children.length === 0
       const expanded = searchActive || expandedDateNodes.has(node.path)
-      const label = formatDateTreeLabel(node.key, depth)
+      const label = formatDateTreeLabel(node.key, depth, L.formatDate)
       return (
         <div key={node.path}>
           <label className="dt-date-tree-item" style={{ paddingLeft: 14 + depth * 16 }}>

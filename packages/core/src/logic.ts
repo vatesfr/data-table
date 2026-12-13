@@ -77,12 +77,13 @@ export function groupText<TRow extends object>(
   groupBy: string[],
   keyParts: string[],
   sampleRow: TRow,
+  labels: DataTableLabels,
 ): string {
   return groupBy
     .map((key, i) => {
       const col = columns.find((c) => c.key === key)
       if (!col) return keyParts[i]
-      if (col.groupValue) return col.groupFormat?.(keyParts[i]) ?? keyParts[i]
+      if (col.groupValue) return col.groupFormat?.(keyParts[i], labels) ?? keyParts[i]
       const raw = getColumnValue(col, sampleRow)
       const value = Array.isArray(raw) ? keyParts[i] : raw
       return col.format ? col.format(value, sampleRow) : String(value ?? '')
@@ -529,18 +530,22 @@ export function bucketDatePart(
 }
 
 /** Formats a `bucketDatePart(part)` ISO key for display, e.g. `"2024-05-01"` -> `"May 2024"` for
- * `'month'`. `missingLabel` renders the "no value" group (see `bucketDatePart`). */
+ * `'month'`, in the table's language (`labels.formatDate`; the browser's without labels).
+ * `missingLabel` renders the "no value" group (see `bucketDatePart`). */
 export function formatDatePart(
   part: DatePart,
   missingLabel = '(none)',
-): (keyPart: string) => string {
-  return (keyPart: string) => {
+): (keyPart: string, labels?: Pick<DataTableLabels, 'formatDate'>) => string {
+  return (keyPart, labels) => {
     if (keyPart === '') return missingLabel
     const d = new Date(defaultParseDate(keyPart))
     if (isNaN(d.getTime())) return keyPart
     if (part === 'year') return String(d.getFullYear())
-    if (part === 'month') return d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
-    return d.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
+    const options: Intl.DateTimeFormatOptions =
+      part === 'month'
+        ? { month: 'long', year: 'numeric' }
+        : { year: 'numeric', month: 'long', day: 'numeric' }
+    return labels ? labels.formatDate(d, options) : d.toLocaleDateString(undefined, options)
   }
 }
 
@@ -550,7 +555,10 @@ export function formatDatePart(
 export function datePartGroup(
   part: DatePart,
   missingLabel = '(none)',
-): { groupValue: ReturnType<typeof bucketDatePart>; groupFormat: (keyPart: string) => string } {
+): {
+  groupValue: ReturnType<typeof bucketDatePart>
+  groupFormat: ReturnType<typeof formatDatePart>
+} {
   return {
     groupValue: bucketDatePart(part),
     groupFormat: formatDatePart(part, missingLabel),
@@ -681,6 +689,13 @@ export function logRangeGroup(
  */
 export type VisibleItem<TRow> =
   { kind: 'group'; key: string } | { kind: 'row'; row: TRow; groupKey?: string | null }
+
+/** Groups over every page (one header each in `visibleItems`), for the stats beside the row count. */
+export function countGroups<TRow>(visibleItems: VisibleItem<TRow>[]): number {
+  let n = 0
+  for (const item of visibleItems) if (item.kind === 'group') n++
+  return n
+}
 
 /**
  * Flattens `groupData`'s result into rendered display order: every group header (collapsed ones
@@ -1215,13 +1230,16 @@ export function computeDateTree(
 
 /**
  * Depth-based label for a date-tree node (see `computeDateTree`): year nodes (depth 0) and day
- * nodes (depth 2) render as plain (non-zero-padded) numbers, month nodes (depth 1) as a localized
- * long month name ("May", not "05"). A non-numeric key (the `emptyLabel` leaf for unparseable
+ * nodes (depth 2) render as plain (non-zero-padded) numbers, month nodes (depth 1) as the table
+ * locale's long month name ("May", not "05"). A non-numeric key (the `emptyLabel` leaf for unparseable
  * values, which sits at depth 0) is left as its raw key rather than coerced through `Number`.
  */
-export function formatDateTreeLabel(key: string, depth: number): string {
-  if (depth === 1)
-    return new Date(2000, Number(key) - 1, 1).toLocaleDateString(undefined, { month: 'long' })
+export function formatDateTreeLabel(
+  key: string,
+  depth: number,
+  formatDate: DataTableLabels['formatDate'],
+): string {
+  if (depth === 1) return formatDate(new Date(2000, Number(key) - 1, 1), { month: 'long' })
   if ((depth === 0 || depth === 2) && /^\d+$/.test(key)) return String(Number(key))
   return key
 }

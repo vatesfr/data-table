@@ -63,6 +63,9 @@ export interface DataTableInstance<TRow extends object = Record<string, unknown>
   setColumns(columns: ColumnDef<TRow>[]): void
   getViewState(): TableViewState
   setViewState(view: TableViewState): void
+  /** Sets the global search (`table.search.setQuery` elsewhere), keeping the rest of the view;
+   * for an outside search box. */
+  setSearchQuery(query: string): void
   /** Fires after any user action that changes the view (not selection). Returns an unsubscribe function. */
   onViewChange(cb: (view: TableViewState) => void): () => void
   /**

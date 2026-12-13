@@ -125,6 +125,7 @@ export function createDataTable<TRow extends object>(
     setColumns: (columns: ColumnDef<TRow>[]) => table.columns.set(columns),
     getViewState: () => table.getViewState(),
     setViewState: (view) => table.setViewState(view),
+    setSearchQuery: (query) => table.search.setQuery(query),
     onViewChange: (cb) => {
       viewChangeListeners.add(cb)
       return () => viewChangeListeners.delete(cb)

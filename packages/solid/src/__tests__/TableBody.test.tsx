@@ -4,7 +4,7 @@ import { render } from 'solid-js/web'
 import { createTableState } from '../createTableState'
 import { TableBody } from '../components/TableBody'
 import type { ColumnDef } from '../types'
-import type { TableViewState } from '@vates/data-table-core'
+import { LABELS_FR, type DataTableLabels, type TableViewState } from '@vates/data-table-core'
 
 interface Row {
   id: number
@@ -42,6 +42,7 @@ function mount(
     getRowId?: (r: Row) => string | number
     currentRow?: () => Row | null
     rows?: Row[]
+    labels?: Partial<DataTableLabels>
   } = {},
 ) {
   const container = document.createElement('div')
@@ -52,6 +53,7 @@ function mount(
       defaultGroupsCollapsed: opts.defaultGroupsCollapsed,
       initialViewState: opts.initialViewState,
       getRowId: opts.getRowId ?? ((r) => r.id),
+      labels: opts.labels,
     })
     render(
       () => (
@@ -197,6 +199,26 @@ describe('TableBody — header sorting', () => {
     // docs/column-reordering.md's "Column reordering") — dropping "name" onto "score" places it immediately
     // before "score", not after.
     expect(table.columns.active().map((c) => c.key)).toEqual(['dept', 'name', 'score'])
+    dispose()
+  })
+})
+
+describe('TableBody — bucketed group label', () => {
+  it("hands groupFormat the table's labels", () => {
+    const { container, dispose } = mount({
+      columns: [
+        {
+          key: 'name',
+          label: 'Name',
+          groupable: true,
+          groupValue: (v) => v,
+          groupFormat: (k, L) => L.formatDate(new Date(2024, 4, 1), { month: 'long' }) + k,
+        },
+      ],
+      labels: LABELS_FR,
+      initialViewState: { groupBy: ['name'] },
+    })
+    expect(container.querySelector('.dt-group-text')!.textContent).toContain('mai')
     dispose()
   })
 })

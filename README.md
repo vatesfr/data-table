@@ -207,6 +207,8 @@ Font sizes and weights are optional custom properties too, in every adapter; eac
 | `--font-size-lg`  | `14px`  |                          |         |
 | `--font-size-xl`  | `15px`  |                          |         |
 
+Table tokens set density (`--dt-cell-padding`) and the header row (`--dt-header-background`, `--dt-header-color`, `--dt-header-font-weight`, `--dt-header-text-transform`); see the [vanilla README](./packages/vanilla/README.md#theming) for their defaults.
+
 **Vanilla** — tokens and dark-mode rules are injected automatically. No setup required.
 
 **React / Vue** — define the tokens in your own global stylesheet. See the [vanilla README](./packages/vanilla/README.md#theming) for the full token list and default values.
@@ -225,7 +227,7 @@ interface ColumnDefBase<TRow extends object> {
   key: string // unique column id; used for row[key] lookup unless `value` is set
   label: string
   type?: 'string' | 'number' | 'date' // controls filter UI; default: 'string'
-  width?: number
+  width?: number // minimum width in px; the column may grow, the table scrolls rather than shrink it
   value?: (row: TRow) => unknown // compute the cell value from the whole row (also covers aliasing)
   format?: (value: unknown, row: TRow) => string // plain-string formatter (both adapters)
   sortable?: boolean // default: true

@@ -4,6 +4,7 @@ import {
   saveOrClearViewInStorage,
   readViewFromUrlParam,
   writeViewToUrlParam,
+  claimUrlParam,
   resetView as resetViewCore,
   type ViewStateApi,
   type ResetViewOptions,
@@ -50,11 +51,16 @@ export function useUrlView(table: ViewStateApi, options?: UseUrlViewOptions): vo
     if (view) table.setViewState(view)
   }
 
+  let release = () => {}
   onMounted(() => {
+    release = claimUrlParam(paramName)
     applyFromUrl()
     window.addEventListener('popstate', applyFromUrl)
   })
-  onUnmounted(() => window.removeEventListener('popstate', applyFromUrl))
+  onUnmounted(() => {
+    release()
+    window.removeEventListener('popstate', applyFromUrl)
+  })
 
   watch(
     () => table.getViewState(),

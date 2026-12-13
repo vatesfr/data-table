@@ -54,6 +54,7 @@ import {
   FILTER_NARROW_QUERY,
   injectStyles,
   type VisibleItem,
+  countGroups,
 } from '@vates/data-table-core/internal'
 import type { SortEntry } from '@vates/data-table-core'
 import { Dropdown } from './components/Dropdown'
@@ -1479,7 +1480,7 @@ export function DataTableView<TRow extends object>({
             ))}
         <span className="dt-stats">
           {L.rowCount(processedData.length, data.length)}
-          {groupBy.length > 0 && L.groupCount(new Set(groupedData.map((g) => g.key)).size)}
+          {groupBy.length > 0 && L.groupCount(countGroups(visibleItems))}
         </span>
       </div>
 
@@ -1565,7 +1566,7 @@ export function DataTableView<TRow extends object>({
                         setDragColKey(null)
                         setDragOverColKey(null)
                       }}
-                      style={{ width: col.width }}
+                      style={{ width: col.width, minWidth: col.width }}
                       // Plain click: sort by this column alone, discarding other active sorts.
                       // Shift-click: add this column to the multi-sort (or flip its direction if
                       // it's already in it) — never removes, so it can't surprise-clear a sort or
@@ -1648,7 +1649,7 @@ export function DataTableView<TRow extends object>({
                               type="checkbox"
                               checked={groupAllSelected(rows)}
                               aria-label={L.selectGroup(
-                                groupText(columns, groupBy, keyParts, rows[0]),
+                                groupText(columns, groupBy, keyParts, rows[0], L),
                               )}
                               onChange={() => toggleSelectAll(rows)}
                             />
@@ -1664,7 +1665,7 @@ export function DataTableView<TRow extends object>({
                           }}
                           tabIndex={isFocusTarget({ kind: 'group', key: gkey }) ? 0 : -1}
                           aria-expanded={!isCollapsed}
-                          aria-label={groupText(columns, groupBy, keyParts, rows[0])}
+                          aria-label={groupText(columns, groupBy, keyParts, rows[0], L)}
                         >
                           {isCollapsed ? '▶' : '▼'}
                         </button>
@@ -1677,7 +1678,7 @@ export function DataTableView<TRow extends object>({
                             // its label renders from the group's own keyPart via groupFormat instead
                             // of the normal cellValue/format pipeline.
                             const label = col?.groupValue
-                              ? (col.groupFormat?.(keyParts[i]) ?? keyParts[i])
+                              ? (col.groupFormat?.(keyParts[i], L) ?? keyParts[i])
                               : (() => {
                                   const raw = col ? getColumnValue(col, rows[0]) : undefined
                                   const value = Array.isArray(raw) ? keyParts[i] : raw

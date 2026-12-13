@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest'
 import type { SortEntry } from '../types'
-import { LABELS_EN } from '../locales'
+import { LABELS_EN, LABELS_FR } from '../locales'
 import {
   clampInt,
   rowText,
@@ -11,6 +11,7 @@ import {
   groupData,
   sortWithinGroups,
   getVisibleRows,
+  countGroups,
   paginateVisibleGroups,
   paginateVisibleItems,
   planRowNav,
@@ -36,6 +37,7 @@ import {
   getColumnValue,
   cellText,
   groupText,
+  formatDateTreeLabel,
   paginateData,
   computeTotalPages,
   toggleSort,
@@ -200,6 +202,18 @@ describe('rowText', () => {
   })
 })
 
+describe('formatDateTreeLabel', () => {
+  it("names a month node in the table's language", () => {
+    expect(formatDateTreeLabel('05', 1, LABELS_FR.formatDate)).toBe('mai')
+    expect(formatDateTreeLabel('05', 1, LABELS_EN.formatDate)).toBe('May')
+  })
+
+  it('renders year and day nodes as plain numbers', () => {
+    expect(formatDateTreeLabel('2024', 0, LABELS_EN.formatDate)).toBe('2024')
+    expect(formatDateTreeLabel('07', 2, LABELS_EN.formatDate)).toBe('7')
+  })
+})
+
 describe('groupText', () => {
   const cols = [
     { key: 'dept', label: 'Dept' },
@@ -213,15 +227,17 @@ describe('groupText', () => {
   ]
 
   it('joins every level, bucketed ones through groupFormat', () => {
-    expect(groupText(cols, ['dept', 'salary'], ['Eng', '50000'], ROWS[0])).toBe('Eng › 50000+')
+    expect(groupText(cols, ['dept', 'salary'], ['Eng', '50000'], ROWS[0], LABELS_EN)).toBe(
+      'Eng › 50000+',
+    )
   })
 
   it("names a multi-value group by its own keyPart, not the row's whole array", () => {
-    expect(groupText(cols, ['tags'], ['b'], { tags: ['a', 'b'] })).toBe('b')
+    expect(groupText(cols, ['tags'], ['b'], { tags: ['a', 'b'] }, LABELS_EN)).toBe('b')
   })
 
   it('falls back to the keyPart for an unknown column', () => {
-    expect(groupText(cols, ['gone'], ['x'], ROWS[0])).toBe('x')
+    expect(groupText(cols, ['gone'], ['x'], ROWS[0], LABELS_EN)).toBe('x')
   })
 })
 
@@ -1380,6 +1396,11 @@ describe('formatDatePart', () => {
     )
   })
 
+  it("names the month in the table's language, not the browser's", () => {
+    expect(formatDatePart('month')('2024-05-01', LABELS_FR)).toBe('mai 2024')
+    expect(formatDatePart('day')('2024-05-14', LABELS_FR)).toBe('14 mai 2024')
+  })
+
   it('formats a year bucket key as just the year', () => {
     expect(formatDatePart('year')('2024-01-01')).toBe('2024')
   })
@@ -1498,6 +1519,19 @@ describe('logRangeGroup', () => {
 })
 
 // ─── getVisibleRows ──────────────────────────────────────────────────────────
+
+describe('countGroups', () => {
+  it('counts every group header, collapsed or not, but no rows', () => {
+    expect(
+      countGroups([
+        { kind: 'group', key: 'a' },
+        { kind: 'row', row: {}, groupKey: 'a' },
+        { kind: 'group', key: 'b' },
+        { kind: 'group', key: 'c' },
+      ]),
+    ).toBe(3)
+  })
+})
 
 describe('getVisibleRows', () => {
   it('flattens an ungrouped result (single null-key group) as-is, with no group header items', () => {

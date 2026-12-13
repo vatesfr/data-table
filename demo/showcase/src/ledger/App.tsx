@@ -1,7 +1,7 @@
 import { createMemo, onCleanup } from 'solid-js'
 import {
-  bucketDatePart,
   createTableState,
+  datePartGroup,
   DataTableView,
   LABELS_FR,
   type ColumnDef,
@@ -11,7 +11,6 @@ import { AS_OF, INTERNAL, makeTransactions, parseFrDate, type Transaction } from
 import source from './App.tsx?raw'
 
 const euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
-const monthYear = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' })
 const longDate = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' })
 
 function amount(v: number) {
@@ -29,12 +28,7 @@ const COLUMNS: ColumnDef<Transaction>[] = [
     groupable: true,
     // The month is the group; each line still shows its own day
     keepVisibleWhenGrouped: true,
-    groupValue: bucketDatePart('month'),
-    // Limit: B33 — datePartGroup('month') names months in the browser's locale, not the table's
-    groupFormat: (key) => {
-      const label = monthYear.format(new Date(`${key}T00:00`))
-      return label[0].toUpperCase() + label.slice(1)
-    },
+    ...datePartGroup('month'),
   },
   { key: 'libelle', label: 'Libellé', width: 280 },
   // Right after Libellé, so a phone shows amounts without scrolling sideways

@@ -14,7 +14,7 @@ body {
   --color-border-info: #1f5c36;
   --font-size-md: 12px;
   --font-size-sm: 11px;
-  /* Limit: B26 — no token for cell padding / row height: a console wants ~3px rows */
+  --dt-cell-padding: 3px 10px;
   --dt-stripe-background: transparent;
   font-family: ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace;
 }
@@ -123,8 +123,4 @@ body {
 
 .selected {
   color: var(--color-text-info);
-}
-
-.nowrap {
-  white-space: nowrap;
 }

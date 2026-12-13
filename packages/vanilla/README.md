@@ -112,6 +112,18 @@ Type tokens aren't set by the theme: the table reads them with these fallbacks, 
 | `--font-weight-semibold` | `600`   |
 | `--font-weight-bold`     | `700`   |
 
+Table tokens aren't set by the theme either; each defaults to the table's own look:
+
+| Token                        | Default                            | Sets                                       |
+| ---------------------------- | ---------------------------------- | ------------------------------------------ |
+| `--dt-cell-padding`          | `8px 12px`                         | header and body cell padding (row density) |
+| `--dt-header-background`     | `--color-background-tertiary`      | header row background                      |
+| `--dt-header-color`          | `--color-text-secondary`           | header text color                          |
+| `--dt-header-font-weight`    | `--font-weight-medium`             | header text weight                         |
+| `--dt-header-text-transform` | `none`                             | header text case (e.g. `uppercase`)        |
+| `--dt-stripe-background`     | 45% `--color-background-secondary` | odd-row stripe (`transparent` for none)    |
+| `--dt-pinned-background`     | `--color-background-primary`       | pinned body cells, under the stripe        |
+
 ### Overrides inside a CSS `@layer` have no effect
 
 Your `.dt-*` overrides or `--color-*` tokens inside an `@layer` (including Tailwind v4's `@layer base`/`components`/`utilities`) are ignored: the table's injected styles are unlayered, and unlayered styles beat every layer whatever the specificity. Put those overrides in an unlayered stylesheet instead. The table's styles stay unlayered on purpose: in a layer, they would lose to unlayered global resets such as Tailwind v3's preflight (`button { background-color: transparent }`).
@@ -416,7 +428,7 @@ interface ColumnDef<TRow extends object> {
   key: string // unique column id; used for row[key] lookup unless `value` is set
   label: string
   type?: 'string' | 'number' | 'date' // controls filter UI: checklist / range / year-month-day tree; default: 'string'
-  width?: number
+  width?: number // minimum width in px; the column may grow, the table scrolls rather than shrink it
   pinned?: boolean // keep at the left edge while the table scrolls sideways; see the columns doc
   value?: (row: TRow) => unknown // compute the cell value from the whole row (also covers aliasing)
   format?: (value: unknown, row: TRow) => string
@@ -444,6 +456,7 @@ interface ColumnDef<TRow extends object> {
 | `setColumns(cols: ColumnDef<TRow>[])`       | Replace the column definitions and re-render                                               |
 | `getViewState()`                            | Returns a serializable snapshot of sort/filter/group/page/etc. (not selection)             |
 | `setViewState(view: TableViewState)`        | Applies a view snapshot; fields absent from it reset to default                            |
+| `setSearchQuery(query: string)`             | Sets the global search, keeping the rest of the view — e.g. for an outside search box      |
 | `onViewChange(cb)`                          | Subscribes to view changes (not selection-only); returns an unsubscribe function           |
 | `getSelection()`                            | Current selection (by object identity), including rows hidden by a filter                  |
 | `setSelection(rows: TRow[])`                | Replaces the selection outright — e.g. to pre-select rows on load                          |
