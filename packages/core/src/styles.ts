@@ -10,7 +10,7 @@
 // - .dt's color-scheme has no fallback: without --dt-color-scheme it inherits the page's instead of resetting it.
 // - A group header is one cell whose .dt-group-label sticks to the scrollport's left edge, capped at --dt-wrap-width (trackWrapWidth) so it wraps in view; its check and arrow take their content width plus 12 px paddings (no fixed width: the old columns' widths came from table layout), so the checkbox lines up with the rows'; the cap leaves out the row's 3 px left border.
 // - A chip body with no action (the selected-only chip) is a span: span.dt-chip-body matches the button bodies' box (border-box, centred text) without their pointer.
-// - Row focus ring::focus-visible (a click focuses the row), inset (the scroll wrapper clips); a pinned cell redraws its top and bottom edges and drops its row border.
+// - Row focus ring: :focus-visible (a click focuses the row), inset (the scroll wrapper clips); a pinned cell redraws its top and bottom edges and drops its row border.
 export const DT_STYLES = `
 .dt{font-family:inherit;font-size:var(--font-size-lg,14px);color:var(--color-text-primary,#1a1916);color-scheme:var(--dt-color-scheme)}
 .dt-toolbar{padding:12px 0;border-bottom:.5px solid var(--color-border-tertiary,#eeedea)}
