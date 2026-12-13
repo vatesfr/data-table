@@ -20,8 +20,6 @@ Impact: **high** (a use case or a common need is blocked or worked around) · **
 
 What `demo/showcase` pages wanted and the public API couldn't give. Each page marks the spot with a `Limit: B<n>` comment: once an item ships, update those spots and remove the item.
 
-- **B26 · high · S** — no token for cell padding or row height: a console or log viewer wants dense rows, a catalog airy ones. Pages: infra, logs, catalog.
-- **B27 · medium · S** — no token for the header row (background, text color, weight, case): it shares `--color-background-tertiary` and `--font-weight-medium` with the rest of the table. Pages: catalog, sports.
 - **B28 · medium · M** — no way to hide the toolbar, the header menus and the pager, e.g. for a printed report. Page: ledger.
 - **B29 · low · S** — no hook to style group header and aggregate rows (e.g. as report section breaks). Page: ledger (no comment: nothing in the page would change).
 - **B30 · medium · S** — no public way to build a share link for a view that isn't applied (`encodeViewState` is internal), so saved searches are buttons, not links. Page: logs.

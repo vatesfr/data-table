@@ -19,6 +19,7 @@ body {
   --font-size-md: 12px;
   --font-size-sm: 11px;
   --dt-stripe-background: #11151d;
+  --dt-cell-padding: 4px 10px;
   font-family:
     Inter,
     -apple-system,
@@ -37,8 +38,6 @@ body {
   margin-right: 8px;
   color: #ef4444;
 }
-
-/* Limit: B26 — no token for cell padding, so rows stay at the default 8px 12px */
 
 .bar {
   display: flex;

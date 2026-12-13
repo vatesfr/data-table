@@ -21,8 +21,9 @@ body {
   --color-border-tertiary: #13285a;
   --color-border-info: #a68a0c;
   --font-size-md: 14px;
-  /* Limit: B27 — headers take only the shared weight token; heavy condensed uppercase headers need .dt-th */
-  --font-weight-medium: 700;
+  --dt-header-font-weight: 800;
+  --dt-header-text-transform: uppercase;
+  --dt-header-color: var(--yellow);
   --dt-stripe-background: #091a3b;
   font-family: Inter, 'Segoe UI', system-ui, sans-serif;
 }

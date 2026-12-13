@@ -112,6 +112,18 @@ Type tokens aren't set by the theme: the table reads them with these fallbacks, 
 | `--font-weight-semibold` | `600`   |
 | `--font-weight-bold`     | `700`   |
 
+Table tokens aren't set by the theme either; each defaults to the table's own look:
+
+| Token                        | Default                            | Sets                                       |
+| ---------------------------- | ---------------------------------- | ------------------------------------------ |
+| `--dt-cell-padding`          | `8px 12px`                         | header and body cell padding (row density) |
+| `--dt-header-background`     | `--color-background-tertiary`      | header row background                      |
+| `--dt-header-color`          | `--color-text-secondary`           | header text color                          |
+| `--dt-header-font-weight`    | `--font-weight-medium`             | header text weight                         |
+| `--dt-header-text-transform` | `none`                             | header text case (e.g. `uppercase`)        |
+| `--dt-stripe-background`     | 45% `--color-background-secondary` | odd-row stripe (`transparent` for none)    |
+| `--dt-pinned-background`     | `--color-background-primary`       | pinned body cells, under the stripe        |
+
 ### Overrides inside a CSS `@layer` have no effect
 
 Your `.dt-*` overrides or `--color-*` tokens inside an `@layer` (including Tailwind v4's `@layer base`/`components`/`utilities`) are ignored: the table's injected styles are unlayered, and unlayered styles beat every layer whatever the specificity. Put those overrides in an unlayered stylesheet instead. The table's styles stay unlayered on purpose: in a layer, they would lose to unlayered global resets such as Tailwind v3's preflight (`button { background-color: transparent }`).
