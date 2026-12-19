@@ -22,7 +22,7 @@ Each package has its own Vitest setup under `src/__tests__/`:
 - A test's title starts with what it covers: `UC01.1-7 …` the [use case](use-cases.md) steps it walks (asserting them and **Done when**), `U<n> …` a backlog item's regression, `#<n> …` a GitHub issue's; `npm run check:use-cases` enforces it, a ◇ step included (drop the ◇ in the same commit). `axe.spec.ts`, untagged, scans every table in both color schemes.
 - `fixtures.ts`'s `section(id)` opens the demo with cleared storage and returns the table after that section's heading.
 - One worker: pages on `#huge-dataset` hold 200k rows ([pitfalls](pitfalls.md)).
-- First run on a machine: `npx playwright install chromium`. Failures keep a trace in `.playwright-e2e/` (open one with Playwright's trace viewer).
+- First run on a machine, and after a `@playwright/test` update ("Executable doesn't exist at …/ms-playwright/…"): `npx playwright install chromium`. Failures keep a trace in `.playwright-e2e/` (open one with Playwright's trace viewer).
 
 ## Git hooks and checks
 
