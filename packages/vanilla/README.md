@@ -531,6 +531,10 @@ createDataTable(container, { data, columns, labels: LABELS_FR })
 
 Built-in locales: `LABELS_EN` (default), `LABELS_FR`, `LABELS_ES`, `LABELS_DE`, `LABELS_PT`.
 
+## Known limitations
+
+Importing this package needs a DOM: with no `window` (SSR, a plain Node test), loading throws `window is not defined`. In Vitest, use the `jsdom` environment.
+
 ## License
 
 MIT

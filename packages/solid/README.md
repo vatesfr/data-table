@@ -117,6 +117,8 @@ const table = createTableState(data, columns, { getRowId: (row) => row.id })
 
 ## Known limitations
 
+Importing this package needs a DOM (B59 in the repository's backlog): with no `window`, loading throws `window is not defined`, and under Node's default conditions (SSR, a plain Node test) `Client-only API called on the server side`. In Vitest, use the `jsdom` environment plus vite-plugin-solid in the config, or `resolve.conditions: ['browser']` and `test.server.deps.inline: [/solid-js/, /@vates\/data-table-solid/]`.
+
 Full keyboard-nav and virtualization parity with React/Vue: the flat filter checklist is virtualized, roving Up/Down/Home/End nav inside an open dropdown, dropdown focus-on-open, Sort/Group's activate/remove focus retention, the Filter dropdown's Left/Right pane-crossing nav, and `TableBody`'s cross-page Home/End/Arrow nav are all implemented. See [docs/solid-package.md](../../docs/solid-package.md) for the full detail.
 
 ## License
