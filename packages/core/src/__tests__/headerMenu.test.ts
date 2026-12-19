@@ -11,8 +11,15 @@ describe('getHeaderMenuItems', () => {
     ])
   })
 
-  it('leaves out grouping for a non-groupable column', () => {
-    expect(getHeaderMenuItems({ key: 'name' }, [], 3, false)).toEqual(['filter', 'hide'])
+  it('offers grouping by default', () => {
+    expect(getHeaderMenuItems({ key: 'name' }, [], 3, false)).toEqual(['filter', 'group', 'hide'])
+  })
+
+  it('leaves out grouping for a groupable: false column', () => {
+    expect(getHeaderMenuItems({ key: 'name', groupable: false }, [], 3, false)).toEqual([
+      'filter',
+      'hide',
+    ])
   })
 
   it('offers removing the group instead once grouped', () => {
@@ -24,13 +31,20 @@ describe('getHeaderMenuItems', () => {
   })
 
   it('never hides the last visible column', () => {
-    expect(getHeaderMenuItems({ key: 'name', filterable: false }, [], 1, false)).toEqual([])
+    expect(
+      getHeaderMenuItems({ key: 'name', filterable: false, groupable: false }, [], 1, false),
+    ).toEqual([])
   })
 })
 
 describe('getHeaderMenuItems — clear filter', () => {
   it('offers clearing right after Filter while the column is filtered', () => {
-    expect(getHeaderMenuItems({ key: 'name' }, [], 3, true)).toEqual(['filter', 'clear', 'hide'])
+    expect(getHeaderMenuItems({ key: 'name' }, [], 3, true)).toEqual([
+      'filter',
+      'clear',
+      'group',
+      'hide',
+    ])
   })
 })
 

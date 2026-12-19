@@ -53,7 +53,7 @@ interface User {
 
 const COLUMNS: ColumnDef<User>[] = [
   { key: 'name', label: 'Name', type: 'string' },
-  { key: 'role', label: 'Role', type: 'string', groupable: true },
+  { key: 'role', label: 'Role', type: 'string' },
   {
     key: 'salary',
     label: 'Salary',
@@ -94,7 +94,7 @@ interface User {
 
 const COLUMNS: ColumnDef<User>[] = [
   { key: 'name', label: 'Name', type: 'string' },
-  { key: 'role', label: 'Role', type: 'string', groupable: true },
+  { key: 'role', label: 'Role', type: 'string' },
   {
     key: 'salary',
     label: 'Salary',
@@ -130,7 +130,7 @@ import { createDataTable, type ColumnDef } from '@vates/data-table-vanilla'
 
 const COLUMNS: ColumnDef<User>[] = [
   { key: 'name', label: 'Name', type: 'string' },
-  { key: 'role', label: 'Role', type: 'string', groupable: true },
+  { key: 'role', label: 'Role', type: 'string' },
   {
     key: 'salary',
     label: 'Salary',
@@ -164,7 +164,7 @@ import { DataTable, type ColumnDef } from '@vates/data-table-solid'
 
 const COLUMNS: ColumnDef<User>[] = [
   { key: 'name', label: 'Name', type: 'string' },
-  { key: 'role', label: 'Role', type: 'string', groupable: true },
+  { key: 'role', label: 'Role', type: 'string' },
   {
     key: 'salary',
     label: 'Salary',
@@ -232,7 +232,7 @@ interface ColumnDefBase<TRow extends object> {
   format?: (value: unknown, row: TRow) => string // plain-string formatter (both adapters)
   sortable?: boolean // default: true
   filterable?: boolean // default: true
-  groupable?: boolean // default: false
+  groupable?: boolean // default: true
   keepVisibleWhenGrouped?: boolean // default: false; keep this column's cells visible even while it's grouped
   multiMode?: 'and' | 'or' // match mode for array-valued columns in the filter checklist; default: 'or'
 }

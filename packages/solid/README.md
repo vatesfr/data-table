@@ -31,7 +31,7 @@ interface Employee {
 
 const COLUMNS: ColumnDef<Employee>[] = [
   { key: 'name', label: 'Name', type: 'string' },
-  { key: 'department', label: 'Department', type: 'string', groupable: true },
+  { key: 'department', label: 'Department', type: 'string' },
   {
     key: 'salary',
     label: 'Salary',

@@ -75,22 +75,22 @@ function avatar(user: User) {
 const COLUMNS: ColumnDef<User>[] = [
   {
     key: 'name',
+    groupable: false,
     label: 'User',
     pinned: true,
     width: 230,
     filterable: false,
     render: (_, user) => avatar(user),
   },
-  { key: 'email', label: 'Email', filterable: false },
+  { key: 'email', label: 'Email', groupable: false, filterable: false },
   {
     key: 'role',
     label: 'Role',
-    groupable: true,
     compare: compareInOrder(ROLES),
     render: (_, u) => roleBadge(u.role),
     renderFilterLabel: roleBadge,
   },
-  { key: 'team', label: 'Team', groupable: true },
+  { key: 'team', label: 'Team' },
   {
     key: 'groups',
     label: 'Groups',
@@ -104,7 +104,6 @@ const COLUMNS: ColumnDef<User>[] = [
   {
     key: 'status',
     label: 'Status',
-    groupable: true,
     compare: compareInOrder(Object.keys(STATUS_LABEL)),
     format: (v) => STATUS_LABEL[v as Status],
     render: (_, user) => (
@@ -118,12 +117,12 @@ const COLUMNS: ColumnDef<User>[] = [
   {
     key: 'mfa',
     label: '2FA',
-    groupable: true,
     render: (_, u) => mfaBadge(u.mfa),
     renderFilterLabel: mfaBadge,
   },
   {
     key: 'lastLogin',
+    groupable: false,
     label: 'Last login',
     type: 'date',
     defaultSortDir: 'desc',
@@ -138,7 +137,14 @@ const COLUMNS: ColumnDef<User>[] = [
         <span class="muted">Never</span>
       ),
   },
-  { key: 'created', label: 'Created', type: 'date', defaultSortDir: 'desc', format: formatDay },
+  {
+    key: 'created',
+    label: 'Created',
+    groupable: false,
+    type: 'date',
+    defaultSortDir: 'desc',
+    format: formatDay,
+  },
 ]
 
 // Limit: B42 — no public way to compare two views: JSON with sorted keys, so field order can't matter

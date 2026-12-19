@@ -519,7 +519,7 @@ export function DataTableView<TRow extends object>({
   }
 
   const filterableCols = columns.filter((c) => c.filterable !== false)
-  const groupableCols = columns.filter((c) => c.groupable === true)
+  const groupableCols = columns.filter((c) => c.groupable !== false)
   const sortableCols = columns.filter((c) => c.sortable !== false)
   // Sort/Group dropdowns split into an "active" section (priority order, reorderable) and an
   // "add" section (everything else) — reordering only ever makes sense among active entries.

@@ -55,7 +55,7 @@ export function DataTableView<TRow extends object>(props: DataTableViewProps<TRo
   const { table } = props
   const [openDropdown, setOpenDropdown] = createSignal<DropdownId | null>(null)
   let filterDropdown: FilterDropdownHandle | undefined
-  const groupableCols = () => table.columns.list().filter((c) => c.groupable === true)
+  const groupableCols = () => table.columns.list().filter((c) => c.groupable !== false)
   const sortableCols = () => table.columns.list().filter((c) => c.sortable !== false)
   const filterableCols = () => table.columns.list().filter((c) => c.filterable !== false)
   // Resolved once: reading a JSX prop twice (the `when` and the body) would build it twice.

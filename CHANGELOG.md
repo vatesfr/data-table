@@ -7,6 +7,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Changed
+
+- ⚠️ **BREAKING:** **every column is groupable by default**, like sorting and filtering: a column without `groupable` now appears in the Group dropdown and its header menu. To keep a column out, typically a near-unique one (an id, a name), set `groupable: false`; `groupable: true` is no longer needed.
+
 ## [0.23.0] - 2026-12-13
 
 ### Changed

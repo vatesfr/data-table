@@ -17,9 +17,16 @@ interface Row {
 }
 
 const COLS: ColumnDef<Row>[] = [
-  { key: 'name', label: 'Name' },
-  { key: 'dept', label: 'Dept', groupable: true },
-  { key: 'score', label: 'Score', type: 'number', category: 'Metrics', sortable: false },
+  { key: 'name', label: 'Name', groupable: false },
+  { key: 'dept', label: 'Dept' },
+  {
+    key: 'score',
+    label: 'Score',
+    type: 'number',
+    category: 'Metrics',
+    sortable: false,
+    groupable: false,
+  },
 ]
 const ROWS: Row[] = [
   { id: 1, name: 'Alice', dept: 'Eng', score: 90 },
@@ -80,7 +87,7 @@ describe('HeaderMenu', () => {
 
   it('has no button when nothing applies', () => {
     const { trigger, unmount } = mountView([
-      { key: 'name', label: 'Name', sortable: false, filterable: false },
+      { key: 'name', label: 'Name', sortable: false, filterable: false, groupable: false },
     ])
     expect(trigger('Name')).toBeNull()
     unmount()

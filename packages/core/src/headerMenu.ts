@@ -44,7 +44,7 @@ export function getHeaderMenuItems(
   if (col.filterable !== false) items.push('filter')
   if (filtered) items.push('clear')
   // Only a `keepVisibleWhenGrouped` column still has a header (and so this menu) once grouped
-  if (col.groupable === true) items.push(groupBy.includes(col.key) ? 'ungroup' : 'group')
+  if (col.groupable !== false) items.push(groupBy.includes(col.key) ? 'ungroup' : 'group')
   if (visibleColumnCount > 1) items.push('hide')
   return items
 }

@@ -24,7 +24,6 @@ const COLUMNS: ColumnDef<LogEvent>[] = [
     type: 'date',
     width: 190,
     defaultSortDir: 'desc',
-    groupable: true,
     format: (v) => String(v).replace('T', ' '),
     // Limit: B31 — DatePart stops at 'day', an incident wants per-hour (or minute) buckets
     ...datePartGroup('day'),
@@ -33,16 +32,14 @@ const COLUMNS: ColumnDef<LogEvent>[] = [
     key: 'level',
     label: 'Level',
     width: 80,
-    groupable: true,
     compare: compareInOrder(LEVELS),
     render: (v) => levelBadge(v as string),
     renderFilterLabel: levelBadge,
   },
-  { key: 'service', label: 'Service', groupable: true },
+  { key: 'service', label: 'Service' },
   {
     key: 'host',
     label: 'Host',
-    groupable: true,
     // 320 hosts: busiest first in the (virtualized) checklist
     defaultValueSort: { by: 'count', dir: 'desc' },
   },
@@ -51,7 +48,6 @@ const COLUMNS: ColumnDef<LogEvent>[] = [
     label: 'Status',
     type: 'number',
     width: 70,
-    groupable: true,
     format: String,
     rangePresets: [
       { label: '2xx', min: 200, max: 299 },
@@ -64,12 +60,12 @@ const COLUMNS: ColumnDef<LogEvent>[] = [
     label: 'Duration',
     type: 'number',
     width: 90,
-    groupable: true,
     format: (v) => `${Number(v).toLocaleString('en')} ms`,
     ...logRangeGroup({ divisions: [1, 3] }, ' ms'),
   },
   {
     key: 'message',
+    groupable: false,
     label: 'Message',
     // 100k distinct strings: a checklist would be useless, search covers it
     filterable: false,

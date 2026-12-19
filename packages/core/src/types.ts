@@ -87,7 +87,14 @@ export interface ColumnDefBase<TRow extends object = Record<string, unknown>> {
    * Enforced by each adapter, not core's sort functions.
    */
   sortable?: boolean
+  /** `false` hides this column from the Filter dropdown and its header menu's Filter. Default: true. */
   filterable?: boolean
+  /**
+   * `false` hides this column from the Group dropdown and its header menu's Group item, e.g. for a
+   * near-unique column (an id, a name) that would make one group per row; a `groupBy` set in code
+   * or view state still groups by it. Default: true. A continuous column groups better with a
+   * `groupValue`.
+   */
   groupable?: boolean
   /** Excludes this column from global search (`searchData`). Default: true. */
   searchable?: boolean

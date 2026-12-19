@@ -120,6 +120,18 @@ describe('createDataTable (grouping, group dropdown, pagination+grouping, search
     expect(container.querySelector('.dt-group-row')).not.toBeNull()
   })
 
+  it('offers every column unless it sets groupable: false', () => {
+    const columns: ColumnDef<Row>[] = [
+      { key: 'name', label: 'Name' },
+      { key: 'score', label: 'Score', type: 'number', groupable: false },
+    ]
+    createDataTable(container, { data: ROWS, columns })
+    openGroupDropdown(container)
+    const items = [...container.querySelectorAll('.dt-dd-item--click')].map((el) => el.textContent)
+    expect(items).toContain('Name')
+    expect(items).not.toContain('Score')
+  })
+
   it('the add-group row is a real <button>, natively Tab-reachable', () => {
     createDataTable(container, { data: ROWS, columns: COLS })
     openGroupDropdown(container)
