@@ -203,7 +203,7 @@ import { bucketNumericRange, formatNumericRange, bucketDatePart, formatDatePart 
 }
 ```
 
-`groupValue(value, row)` returns the bucket key — return a value whose type matches `col.type` (a number for `type: 'number'`, a `parseDate`-parseable string for `type: 'date'`) so groups still sort correctly, the same type-aware comparison a plain groupBy column already gets. `groupFormat(keyPart)` renders that bucket key for the group header (`bucketNumericRange`'s lower bound alone, e.g. `40000`, usually isn't fit to display on its own); omit it to show the raw bucket key. A bucketed column's group header bypasses the `#group-{key}` slot entirely (there's no single raw value the slot's scope could meaningfully carry) — `groupFormat` is the only display hook for it. `bucketDatePart`/`formatDatePart` accept `'year' | 'month' | 'day'` granularity. Both bucketers return `null` for a missing (`null`/`undefined`) value rather than miscounting it (e.g. `Number(null) === 0` would otherwise merge "no value" into the real `0` bucket) — `groupFormat` renders that group as the table's `emptyValue` label (`'(none)'` in English) by default, overridable via a 3rd `missingLabel` argument.
+`groupValue(value, row, col)` returns the bucket key — return a value whose type matches `col.type` (a number for `type: 'number'`, a `parseDate`-parseable string for `type: 'date'`) so groups still sort correctly, the same type-aware comparison a plain groupBy column already gets. `groupFormat(keyPart, labels)`, only called when `groupValue` is set, renders that bucket key for the group header; it gets the key as a string (`String(bucket)`, `''` for `null`/`undefined`; an array bucket makes one group per element, and `[]` gets the table's `emptyValue` label) (`bucketNumericRange`'s lower bound alone, e.g. `40000`, usually isn't fit to display on its own); omit it to show the raw bucket key. A bucketed column's group header bypasses the `#group-{key}` slot entirely (there's no single raw value the slot's scope could meaningfully carry) — `groupFormat` is the only display hook for it. `bucketDatePart`/`formatDatePart` accept `'year' | 'month' | 'day'` granularity. Both bucketers return `null` for a missing (`null`/`undefined`) value rather than miscounting it (e.g. `Number(null) === 0` would otherwise merge "no value" into the real `0` bucket) — `groupFormat` renders that group as the table's `emptyValue` label (`'(none)'` in English) by default, overridable via a 3rd `missingLabel` argument.
 
 For a right-skewed column spanning several orders of magnitude (review counts, hours played, file sizes), where a single linear step is either too coarse for the long tail or too fine for the low end, `bucketLogRange`/`formatLogRange` bucket on a log scale instead:
 
@@ -418,8 +418,8 @@ interface ColumnDef<TRow extends object> {
   filterable?: boolean // default: true
   groupable?: boolean // default: true
   searchable?: boolean // excludes this column from global search; default: true
-  groupValue?: (value: unknown, row: TRow) => unknown // bucket a groupBy value into a coarser group key; see Grouped columns
-  groupFormat?: (keyPart: string) => string // render a groupValue bucket key in the group header
+  groupValue?: (value: unknown, row: TRow, col: ColumnDef<TRow>) => unknown // bucket a groupBy value into a coarser group key; see Grouped columns
+  groupFormat?: (keyPart: string, labels: DataTableLabels) => string // render a groupValue bucket key, as a string ('' for a missing one), in the group header; only called with groupValue
   keepVisibleWhenGrouped?: boolean // default: false; keep this column's cells visible even while it's grouped
   multiMode?: 'and' | 'or' // match mode for array-valued columns; default: 'or'
   aggregate?: 'sum' | 'count' | 'avg' | 'min' | 'max' | ((rows: TRow[]) => unknown) // see Aggregation

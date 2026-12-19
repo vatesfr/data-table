@@ -45,6 +45,8 @@ export default function EmployeeTable(props: { employees: Employee[] }) {
 }
 ```
 
+Every column can be sorted, filtered, searched and grouped unless it sets `sortable`, `filterable`, `searchable` or `groupable` to `false`, e.g. `groupable: false` on a near-unique column (an id, a name) that would make one group per row; see the [vanilla README's grouped columns section](../vanilla#grouped-columns) and [column definition](../vanilla#column-definition).
+
 `data`/`columns` are tracked reactively — `props.employees` changing later is all it takes, no `createEffect` needed. CSS is injected automatically into `<head>` the first time the table mounts — there's nothing extra to import. This includes all color tokens and dark-mode overrides that activate automatically via `prefers-color-scheme: dark`; see the [theming section of the vanilla README](../vanilla#theming) for the full token table and how to override it (the CSS itself is shared between both packages).
 
 ▶ [Try it in the demo](https://vatesfr.github.io/data-table/solid/#full-table)

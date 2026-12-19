@@ -102,13 +102,16 @@ export interface ColumnDefBase<TRow extends object = Record<string, unknown>> {
    * Buckets a row's groupBy value into a coarser group key, for continuous or high-cardinality
    * columns (percentages, timestamps); only grouping uses it. Return a value of the column's `type`
    * (a date as ISO `YYYY-MM-DD`, whatever its `parseDate`) so groups keep their natural order;
-   * label buckets with `groupFormat`. See `bucketNumericRange`/`bucketDatePart` and
+   * label buckets with `groupFormat`, which gets them as strings. See `bucketNumericRange`/`bucketDatePart` and
    * docs/grouped-columns.md.
    */
   groupValue?: (value: unknown, row: TRow, col: ColumnDefBase<TRow>) => unknown
   /**
    * Formats a `groupValue` bucket key for the group header, e.g. `40` → `"40–50%"`, given the
-   * table's labels (e.g. `labels.formatDate` for a date bucket). Default: the raw key.
+   * table's labels (e.g. `labels.formatDate` for a date bucket). Default: the raw key. Only called
+   * when `groupValue` is set. The key is `String(bucket)`, `''` for `null`/`undefined`; an array
+   * bucket makes one group per element, each formatted on its own, and `[]` gets
+   * `labels.emptyValue`.
    */
   groupFormat?: (keyPart: string, labels: DataTableLabels) => string
   /**
