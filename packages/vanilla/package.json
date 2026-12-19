@@ -68,7 +68,7 @@
     "@microsoft/api-extractor": "^7.59.4",
     "@size-limit/file": "^14.1.0",
     "@vates/data-table-solid": "^0.23.0",
-    "jsdom": "^30.1.2",
+    "jsdom": "^31.3.0",
     "size-limit": "^14.1.0",
     "solid-js": "^1.9.15",
     "terser": "^5.50.0",

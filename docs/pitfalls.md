@@ -152,7 +152,7 @@ Symptom first, then cause and fix. Delete entries once obsolete.
 
 ## Unit tests fail in CI with "webidl.util.markAsUncloneable is not a function"
 
-- Cause: jsdom 30 needs Node `^22.22.2 || ^24.15.0 || >=26` (its undici, `>=22.19.0`); CI ran an older Node.
+- Cause: jsdom 30 and 31 need Node `^22.22.2 || ^24.15.0 || >=26` (its undici, `>=22.19.0`); CI ran an older Node.
 - Fix: workflows take Node from the root `package.json`'s `engines.node` (`node-version-file`); keep that range in line with jsdom's.
 
 ## Pre-commit: "fatal: unable to read e69de29…", stray files in the index
