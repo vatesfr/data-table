@@ -9,7 +9,11 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ### Changed
 
-- ⚠️ **BREAKING:** **every column is groupable by default**, like sorting and filtering: a column without `groupable` now appears in the Group dropdown and its header menu. To keep a column out, typically a near-unique one (an id, a name), set `groupable: false`; `groupable: true` is no longer needed.
+- ⚠️ **BREAKING:** **every column is groupable by default**, like sorting and filtering: a column without `groupable` now appears in the Group dropdown and its header menu. To keep a column out, typically a near-unique one (an id, a name), set `groupable: false`, also on a column whose values are objects (shown through `render`), which would otherwise group every row together; `groupable: true` is no longer needed.
+
+### Fixed
+
+- **Grouping no longer empties the table**: the Group dropdown and the header menu don't offer to group by the only column still shown, which would have left the table with no column, unless it has `keepVisibleWhenGrouped`.
 
 ## [0.23.0] - 2026-12-13
 

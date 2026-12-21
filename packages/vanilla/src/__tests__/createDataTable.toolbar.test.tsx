@@ -246,6 +246,7 @@ describe('createDataTable', () => {
         groupValue: bucketNumericRange(20),
         groupFormat: formatNumericRange(20, '%'),
       },
+      { key: 'name', label: 'Name', groupable: false },
     ]
     createDataTable(container, { data: ROWS, columns: cols })
     openDropdown(container, 'Group')

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from 'vitest'
-import { getHeaderMenuItems, moveMenuIndex, onMenuDismiss } from '../headerMenu'
+import { canGroupBy, getHeaderMenuItems, moveMenuIndex, onMenuDismiss } from '../headerMenu'
 
 describe('getHeaderMenuItems', () => {
   it('offers filter, group and hide when the column supports them', () => {
@@ -30,10 +30,30 @@ describe('getHeaderMenuItems', () => {
     ])
   })
 
+  it('never groups by the last visible column, unless it stays visible once grouped', () => {
+    expect(getHeaderMenuItems({ key: 'name' }, [], 1, false)).toEqual(['filter'])
+    expect(getHeaderMenuItems({ key: 'name', keepVisibleWhenGrouped: true }, [], 1, false)).toEqual(
+      ['filter', 'group'],
+    )
+  })
+
   it('never hides the last visible column', () => {
     expect(
       getHeaderMenuItems({ key: 'name', filterable: false, groupable: false }, [], 1, false),
     ).toEqual([])
+  })
+})
+
+describe('canGroupBy', () => {
+  it('offers any groupable column while another one stays shown', () => {
+    expect(canGroupBy({ key: 'a' }, ['a', 'b'])).toBe(true)
+    expect(canGroupBy({ key: 'hidden' }, ['a'])).toBe(true)
+    expect(canGroupBy({ key: 'a', groupable: false }, ['a', 'b'])).toBe(false)
+  })
+
+  it('leaves out the only shown column, unless it stays visible once grouped', () => {
+    expect(canGroupBy({ key: 'a' }, ['a'])).toBe(false)
+    expect(canGroupBy({ key: 'a', keepVisibleWhenGrouped: true }, ['a'])).toBe(true)
   })
 })
 

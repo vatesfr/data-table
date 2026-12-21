@@ -35,6 +35,7 @@ import {
   filterOpenState,
   applyColumnOrderSnapshot,
   addableLists,
+  canGroupBy,
   columnsDropdownLists,
   columnMatchesSearch,
   groupColumnsByCategory,
@@ -309,7 +310,10 @@ function isGroupSomeSelected(rows: TRow[]) {
 }
 
 const filterableCols = computed(() => props.columns.filter((c) => c.filterable !== false))
-const groupableCols = computed(() => props.columns.filter((c) => c.groupable !== false))
+const groupableCols = computed(() => {
+  const activeKeys = activeColumns.value.map((c) => c.key)
+  return props.columns.filter((c) => groupBy.value.includes(c.key) || canGroupBy(c, activeKeys))
+})
 const sortableCols = computed(() => props.columns.filter((c) => c.sortable !== false))
 // Narrows the *column list* itself in the Columns/Sort/Group dropdowns and the Filter dropdown's
 // left column pane — a completely separate concern from FilterPane's own value search, which

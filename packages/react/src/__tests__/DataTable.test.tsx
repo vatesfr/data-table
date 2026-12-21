@@ -1833,6 +1833,7 @@ describe('DataTable — group dropdown', () => {
   const GROUP_COLS: ColumnDef<Row>[] = [
     { key: 'name', label: 'Name', groupable: true },
     { key: 'score', label: 'Score', type: 'number', groupable: true },
+    { key: 'note', label: 'Note', value: () => '', groupable: false },
   ]
 
   it('offers every column unless it sets groupable: false', () => {
@@ -1846,6 +1847,12 @@ describe('DataTable — group dropdown', () => {
     fireEvent.click(getByText('Group'))
     expect(ddCopyOf(getAllByText, 'Name').closest('button')).not.toBeNull()
     expect(queryAllByText('Score').filter((el) => el.closest('th') === null)).toEqual([])
+  })
+
+  it('offers no grouping that would leave no column shown', () => {
+    const cols: ColumnDef<Row>[] = [{ key: 'name', label: 'Name' }]
+    const { queryByText } = render(<DataTable data={ROWS} columns={cols} />)
+    expect(queryByText('Group')).toBeNull()
   })
 
   it('lists a not-yet-grouped column under the add section as a real button', () => {
