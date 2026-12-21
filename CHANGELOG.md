@@ -7,6 +7,10 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Fixed
+
+- **A filter on a missing column no longer empties the table**: a shared link or saved view filtering a column the table doesn't have (removed, or absent from this data set) is now ignored instead of hiding every row. The view keeps it, so it applies again once that column is back.
+
 ## [0.23.0] - 2026-12-13
 
 ### Changed

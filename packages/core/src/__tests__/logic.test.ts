@@ -145,6 +145,9 @@ const GAMES: Game[] = [
 
 const GAMES_WITH_EMPTY: Game[] = [...GAMES, { id: 4, name: 'Game D', tags: [] }]
 
+const ROW_COLS = ['name', 'dept', 'salary'].map((key) => ({ key, label: key }))
+const GAME_COLS = [{ key: 'tags', label: 'Tags' }]
+
 const COLS_FOR_SEARCH = [
   { key: 'name' as const, label: 'Name' },
   { key: 'dept' as const, label: 'Dept' },
@@ -529,33 +532,51 @@ describe('filterData / sortData', () => {
   })
 
   it('filters by a string checklist', () => {
-    const result = filterData(ROWS, { dept: new Set(['Eng']) }, {}, [])
+    const result = filterData(ROWS, { dept: new Set(['Eng']) }, {}, ROW_COLS)
     expect(result.map((r) => r.name)).toEqual(['Alice', 'Clara'])
   })
 
   it('ignores an empty filter set (shows all)', () => {
-    const result = filterData(ROWS, { dept: new Set() }, {}, [])
+    const result = filterData(ROWS, { dept: new Set() }, {}, ROW_COLS)
     expect(result).toHaveLength(4)
   })
 
   it('filters by multiple columns (AND logic)', () => {
-    const result = filterData(ROWS, { dept: new Set(['Eng']), name: new Set(['Clara']) }, {}, [])
+    const result = filterData(
+      ROWS,
+      { dept: new Set(['Eng']), name: new Set(['Clara']) },
+      {},
+      ROW_COLS,
+    )
     expect(result.map((r) => r.name)).toEqual(['Clara'])
   })
 
   it('applies a numeric range min filter', () => {
-    const result = filterData(ROWS, {}, { salary: { min: '80000', max: '' } }, [])
+    const result = filterData(ROWS, {}, { salary: { min: '80000', max: '' } }, ROW_COLS)
     expect(result.map((r) => r.name)).toEqual(['Alice', 'Clara'])
   })
 
   it('applies a numeric range max filter', () => {
-    const result = filterData(ROWS, {}, { salary: { min: '', max: '65000' } }, [])
+    const result = filterData(ROWS, {}, { salary: { min: '', max: '65000' } }, ROW_COLS)
     expect(result.map((r) => r.name)).toEqual(['Bob'])
   })
 
   it('applies min and max together', () => {
-    const result = filterData(ROWS, {}, { salary: { min: '65000', max: '95000' } }, [])
+    const result = filterData(ROWS, {}, { salary: { min: '65000', max: '95000' } }, ROW_COLS)
     expect(result.map((r) => r.name)).toEqual(['Alice', 'David'])
+  })
+
+  // A stale shared view, or a column removed at runtime, must not empty the table (B61)
+  it('ignores include, exclude and range filters on a key with no column', () => {
+    const result = filterData(
+      ROWS,
+      { gone: new Set(['x']) },
+      { salary: { min: '1', max: '' } },
+      ROW_COLS.filter((c) => c.key !== 'salary'),
+      '(none)',
+      { name: new Set(['Bob']), alsoGone: new Set(['y']) },
+    )
+    expect(result.map((r) => r.name)).toEqual(['Alice', 'Clara', 'David'])
   })
 
   it('range-filters using a computed column value', () => {
@@ -730,7 +751,7 @@ describe('filterData / sortData', () => {
 
   it('applies sort after filter', () => {
     const result = sortData(
-      filterData(ROWS, { dept: new Set(['Eng']) }, {}, []),
+      filterData(ROWS, { dept: new Set(['Eng']) }, {}, ROW_COLS),
       [{ key: 'salary', dir: 'desc' }],
       [],
     )
@@ -738,12 +759,12 @@ describe('filterData / sortData', () => {
   })
 
   it('matches array-valued columns by intersection (or semantics, default)', () => {
-    const result = filterData(GAMES, { tags: new Set(['Action']) }, {}, [])
+    const result = filterData(GAMES, { tags: new Set(['Action']) }, {}, GAME_COLS)
     expect(result.map((r) => r.name)).toEqual(['Game A', 'Game B'])
   })
 
   it('matches array-valued columns with any selected value (or semantics)', () => {
-    const result = filterData(GAMES, { tags: new Set(['Adventure', 'RPG']) }, {}, [])
+    const result = filterData(GAMES, { tags: new Set(['Adventure', 'RPG']) }, {}, GAME_COLS)
     expect(result.map((r) => r.name)).toEqual(['Game A', 'Game B', 'Game C'])
   })
 
@@ -765,7 +786,7 @@ describe('filterData / sortData', () => {
       GAMES,
       { tags: new Set(['Action', 'RPG']) },
       {},
-      [],
+      GAME_COLS,
       '(none)',
       {},
       { tags: 'and' },
@@ -788,22 +809,22 @@ describe('filterData / sortData', () => {
   })
 
   it('matches rows with an empty array against the "(none)" bucket by default', () => {
-    const result = filterData(GAMES_WITH_EMPTY, { tags: new Set(['(none)']) }, {}, [])
+    const result = filterData(GAMES_WITH_EMPTY, { tags: new Set(['(none)']) }, {}, GAME_COLS)
     expect(result.map((r) => r.name)).toEqual(['Game D'])
   })
 
   it('matches rows with an empty array against a custom emptyLabel', () => {
-    const result = filterData(GAMES_WITH_EMPTY, { tags: new Set(['N/A']) }, {}, [], 'N/A')
+    const result = filterData(GAMES_WITH_EMPTY, { tags: new Set(['N/A']) }, {}, GAME_COLS, 'N/A')
     expect(result.map((r) => r.name)).toEqual(['Game D'])
   })
 
   it('excludeFilters drops a row as soon as it has any excluded value', () => {
-    const result = filterData(GAMES, {}, {}, [], '(none)', { tags: new Set(['RPG']) })
+    const result = filterData(GAMES, {}, {}, GAME_COLS, '(none)', { tags: new Set(['RPG']) })
     expect(result.map((r) => r.name)).toEqual(['Game B'])
   })
 
   it('excludeFilters composes with multiple excluded values as a NOR (row must have none of them)', () => {
-    const result = filterData(GAMES, {}, {}, [], '(none)', {
+    const result = filterData(GAMES, {}, {}, GAME_COLS, '(none)', {
       tags: new Set(['RPG', 'Adventure']),
     })
     expect(result.map((r) => r.name)).toEqual([])
@@ -816,7 +837,7 @@ describe('filterData / sortData', () => {
   })
 
   it('composes include filters and excludeFilters together', () => {
-    const result = filterData(GAMES, { tags: new Set(['Action']) }, {}, [], '(none)', {
+    const result = filterData(GAMES, { tags: new Set(['Action']) }, {}, GAME_COLS, '(none)', {
       tags: new Set(['Adventure']),
     })
     expect(result.map((r) => r.name)).toEqual(['Game A'])
@@ -832,13 +853,13 @@ describe('filterData / sortData', () => {
   // set large enough that a reintroduced O(rows × set size) scan would be easy to notice manually.
   it('a large include set still narrows correctly (large-Set correctness, not just a couple of values)', () => {
     const decoys = Array.from({ length: 2000 }, (_, i) => `Decoy ${i}`)
-    const result = filterData(ROWS, { name: new Set([...decoys, 'Clara']) }, {}, [])
+    const result = filterData(ROWS, { name: new Set([...decoys, 'Clara']) }, {}, ROW_COLS)
     expect(result.map((r) => r.name)).toEqual(['Clara'])
   })
 
   it('a large exclude set still narrows correctly (large-Set correctness, not just a couple of values)', () => {
     const decoys = Array.from({ length: 2000 }, (_, i) => `Decoy ${i}`)
-    const result = filterData(ROWS, {}, {}, [], '(none)', {
+    const result = filterData(ROWS, {}, {}, ROW_COLS, '(none)', {
       name: new Set([...decoys, 'Clara']),
     })
     expect(result.map((r) => r.name).sort()).toEqual(['Alice', 'Bob', 'David'])

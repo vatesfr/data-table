@@ -102,9 +102,8 @@ function buildColByKey<TRow extends object>(
 /**
  * Resolves a row's value for a given key — via the column's own accessor (`getColumnValue`,
  * which honors `col.value`) when a matching column exists, or a plain `row[key]` lookup when it
- * doesn't (a filter/rangeFilter/groupBy key with no corresponding column definition still needs
- * to resolve to *something*). Shared by every place `filterData`/`groupData` look up a raw
- * value from a possibly-absent column.
+ * doesn't (a groupBy key with no corresponding column definition still needs to resolve to
+ * *something*). `filterData` instead skips such keys.
  */
 function resolveValue<TRow extends object>(
   col: ColumnDefBase<TRow> | undefined,
@@ -112,17 +111,6 @@ function resolveValue<TRow extends object>(
   key: string,
 ): unknown {
   return col ? getColumnValue(col, row) : asRecord(row)[key]
-}
-
-/** `resolveValue` followed by `multiValues` — the same pairing shows up everywhere a filter/group
- * key needs to be read as a flat, deduped array of strings rather than a raw value. */
-function resolveMultiValues<TRow extends object>(
-  col: ColumnDefBase<TRow> | undefined,
-  row: TRow,
-  key: string,
-  emptyLabel: string,
-): string[] {
-  return multiValues(resolveValue(col, row, key), emptyLabel)
 }
 
 /** `Number(v)`, but `NaN` for a missing value, which `Number` reads as 0 (issue #47). */
@@ -302,14 +290,16 @@ export function filterData<TRow extends object>(
   let result = [...data]
   const colByKey = buildColByKey(columns)
 
+  // A key with no column (stale shared view, column removed at runtime) is ignored, not matched
+  // against `undefined`, which would empty the table; the view keeps it for when it comes back.
   // Iterate the row's few values against an O(1) `Set.has`, never `.includes` per filter value
   // (docs/performance.md); `rowValueSet` only for "and" mode.
   for (const [key, vals] of Object.entries(filters)) {
-    if (vals.size === 0) continue
     const col = colByKey.get(key)
+    if (vals.size === 0 || !col) continue
     const mode = filterMatchMode(filterModes, key, col, data)
     result = result.filter((row) => {
-      const rowValues = resolveMultiValues(col, row, key, emptyLabel)
+      const rowValues = multiValues(getColumnValue(col, row), emptyLabel)
       if (mode === 'and') {
         const rowValueSet = new Set(rowValues)
         return [...vals].every((v) => rowValueSet.has(v))
@@ -323,22 +313,22 @@ export function filterData<TRow extends object>(
   // only ever governs the include side): "not tagged Action" should exclude a row the moment
   // Action shows up among its tags, regardless of how the column's include matches are combined.
   for (const [key, vals] of Object.entries(excludeFilters)) {
-    if (vals.size === 0) continue
     const col = colByKey.get(key)
+    if (vals.size === 0 || !col) continue
     result = result.filter((row) => {
-      const rowValues = resolveMultiValues(col, row, key, emptyLabel)
+      const rowValues = multiValues(getColumnValue(col, row), emptyLabel)
       return !rowValues.some((v) => vals.has(v))
     })
   }
 
   for (const [key, range] of Object.entries(rangeFilters)) {
-    if (range.min === '' && range.max === '') continue
     const col = colByKey.get(key)
+    if ((range.min === '' && range.max === '') || !col) continue
     // Bounds come from the range filter's native <input type="date">s, always ISO
     // `YYYY-MM-DD` — parsed with the default parser, not `col.parseDate`, since a column's
     // custom parser is for its own raw value format, not this input's fixed ISO one.
-    const matches = inRange(range, col?.type === 'date')
-    result = result.filter((r) => matches(cellToNumber(col, resolveValue(col, r, key))))
+    const matches = inRange(range, col.type === 'date')
+    result = result.filter((r) => matches(cellToNumber(col, getColumnValue(col, r))))
   }
 
   return result
