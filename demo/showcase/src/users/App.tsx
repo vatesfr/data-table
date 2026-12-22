@@ -4,6 +4,7 @@ import {
   compareMissingLast,
   createTableState,
   DataTableView,
+  isSameView,
   LABELS_DE,
   LABELS_EN,
   LABELS_ES,
@@ -11,7 +12,6 @@ import {
   LABELS_PT,
   usePersistence,
   type ColumnDef,
-  type TableViewState,
 } from '@vates/data-table-solid'
 import { Shell } from '../common/Shell'
 import { makeUsers, ROLES, TODAY, type Role, type Status, type User } from './data'
@@ -147,14 +147,6 @@ const COLUMNS: ColumnDef<User>[] = [
   },
 ]
 
-// Limit: B42 — no public way to compare two views: JSON with sorted keys, so field order can't matter
-const viewKey = (view: TableViewState) =>
-  JSON.stringify(view, (_, v: unknown) =>
-    v && typeof v === 'object' && !Array.isArray(v)
-      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b)))
-      : v,
-  )
-
 // Status and 2FA hold one value per row: their filter checklist only excludes values
 const BUILT_IN_VIEWS: NamedView[] = [
   { builtIn: true, name: 'All users', view: {} },
@@ -211,10 +203,10 @@ export function App() {
     setSaved(views)
     store(SAVED_KEY, JSON.stringify(views))
   }
-  const viewJson = createMemo(() => viewKey(table.getViewState()))
+  const currentView = createMemo(() => table.getViewState())
   // The user's own name wins over a built-in view with the same filters
   const activeView = () =>
-    [...saved(), ...BUILT_IN_VIEWS].find((v) => viewKey(v.view) === viewJson())?.name
+    [...saved(), ...BUILT_IN_VIEWS].find((v) => isSameView(v.view, currentView()))?.name
   const saveView = (name: string) =>
     storeSaved([...saved().filter((v) => v.name !== name), { name, view: table.getViewState() }])
 
