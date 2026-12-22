@@ -44,6 +44,7 @@ const stat = (key: string, label: string): ColumnDef<Player> => ({
 const COLUMNS: ColumnDef<Player>[] = [
   {
     key: 'name',
+    groupable: false,
     label: 'Player',
     pinned: true,
     width: 170,
@@ -55,24 +56,21 @@ const COLUMNS: ColumnDef<Player>[] = [
     key: 'team',
     label: 'Team',
     width: 200,
-    groupable: true,
     render: (v) => crest(v as string),
     renderFilterLabel: (v) => crest(v as string),
   },
   {
     key: 'position',
     label: 'Pos',
-    groupable: true,
     compare: compareInOrder(POSITIONS),
     render: (v) => posPill(v as Position),
     renderFilterLabel: (v) => posPill(v as Position),
   },
   // Limit: B36 — abbreviated stat headers (GP, G, A…) can't carry a title/description
-  { key: 'age', label: 'Age', type: 'number', groupable: true, ...numericRangeGroup(5) },
+  { key: 'age', label: 'Age', type: 'number', ...numericRangeGroup(5) },
   stat('games', 'GP'),
   {
     ...stat('minutes', 'Min'),
-    groupable: true,
     keepVisibleWhenGrouped: true,
     format: (v) => Number(v).toLocaleString('en'),
     ...numericRangeGroup(500, ' min'),
@@ -82,6 +80,7 @@ const COLUMNS: ColumnDef<Player>[] = [
   { ...stat('points', 'Pts'), value: points },
   {
     ...stat('per90', 'G/90'),
+    groupable: false,
     value: (p) => (p.minutes ? (p.goals / p.minutes) * 90 : 0),
     format: (v) => Number(v).toFixed(2),
     // Squad rate from totals: averaging per-player rates would let a 10-minute cameo weigh as much as a regular
@@ -93,6 +92,7 @@ const COLUMNS: ColumnDef<Player>[] = [
   stat('shots', 'Sh'),
   {
     ...stat('passPct', 'Pass %'),
+    groupable: false,
     aggregate: 'avg',
     format: (v) => `${Math.round(Number(v))}%`,
   },

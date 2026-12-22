@@ -23,6 +23,7 @@ import {
   groupText,
   rangeChipText,
   addableLists,
+  canGroupBy,
   columnsDropdownLists,
   isGroupCollapsed,
   isSameVisibleItem,
@@ -519,7 +520,8 @@ export function DataTableView<TRow extends object>({
   }
 
   const filterableCols = columns.filter((c) => c.filterable !== false)
-  const groupableCols = columns.filter((c) => c.groupable === true)
+  const activeKeys = activeColumns.map((c) => c.key)
+  const groupableCols = columns.filter((c) => groupBy.includes(c.key) || canGroupBy(c, activeKeys))
   const sortableCols = columns.filter((c) => c.sortable !== false)
   // Sort/Group dropdowns split into an "active" section (priority order, reorderable) and an
   // "add" section (everything else) — reordering only ever makes sense among active entries.

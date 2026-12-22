@@ -16,6 +16,7 @@ const CATEGORY_NAMES = Object.keys(CATEGORIES)
 const COLUMNS: ColumnDef<Product>[] = [
   {
     key: 'name',
+    groupable: false,
     label: 'Product',
     pinned: true,
     width: 240,
@@ -26,12 +27,11 @@ const COLUMNS: ColumnDef<Product>[] = [
       </span>
     ),
   },
-  { key: 'sku', label: 'SKU', filterable: false },
-  { key: 'brand', label: 'Brand', groupable: true },
+  { key: 'sku', label: 'SKU', groupable: false, filterable: false },
+  { key: 'brand', label: 'Brand' },
   {
     key: 'category',
     label: 'Category',
-    groupable: true,
     renderFilterLabel: (v) => <span>{`${CATEGORIES[v]?.emoji ?? ''} ${v}`}</span>,
   },
   {
@@ -39,13 +39,13 @@ const COLUMNS: ColumnDef<Product>[] = [
     label: 'Price',
     type: 'number',
     format: price,
-    groupable: true,
     keepVisibleWhenGrouped: true,
     // Limit: B38 — numericRangeGroup only appends a unit ("50–100 €", never "€50–€100")
     ...numericRangeGroup(50, ' €'),
   },
   {
     key: 'stock',
+    groupable: false,
     label: 'Stock',
     type: 'number',
     rangePresets: [
@@ -65,12 +65,12 @@ const COLUMNS: ColumnDef<Product>[] = [
     key: 'colors',
     label: 'Colors',
     multiMode: 'or',
-    groupable: true,
     render: (_, p) => <span class="dots">{p.colors.map(colorDot)}</span>,
     renderFilterLabel: colorLabel,
   },
   {
     key: 'added',
+    groupable: false,
     label: 'Added',
     type: 'date',
     defaultSortDir: 'desc',

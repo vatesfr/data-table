@@ -33,25 +33,32 @@ import {
 
 const COLUMNS: ColumnDef<Employee>[] = [
   // sortable: false + filterable: false — no sort/filter UI; hidden by default via initialViewState.visibleCols
-  { key: 'id', label: 'ID', type: 'number', width: 60, sortable: false, filterable: false },
-  { key: 'name', label: 'Name', type: 'string', width: 160, pinned: true },
+  {
+    key: 'id',
+    label: 'ID',
+    type: 'number',
+    width: 60,
+    groupable: false,
+    sortable: false,
+    filterable: false,
+  },
+  { key: 'name', label: 'Name', type: 'string', width: 160, groupable: false, pinned: true },
   // category: groups this column under a named section in the Columns/Sort/Group dropdowns'
   // column lists (a submenu) and the Filter dropdown's left pane (a collapsible section) — useful
   // once a table has enough columns that a flat list is hard to scan. Department/Role/Salary/
   // Joined are grouped under "Work" below, Score/Tier/Skills under "Performance"; Name/Tenure/
   // Status are left uncategorized and render as plain rows alongside the category entries.
-  // groupable + render: JSX cell; renderFilterLabel: custom chip in filter dropdown
+  // render: JSX cell; renderFilterLabel: custom chip in filter dropdown
   {
     key: 'department',
     label: 'Department',
     type: 'string',
     width: 130,
-    groupable: true,
     category: 'Work',
     render: (v) => <Badge value={String(v)} colorMap={DEPT_COLORS} />,
     renderFilterLabel: (v) => <Badge value={v} colorMap={DEPT_COLORS} />,
   },
-  { key: 'role', label: 'Role', type: 'string', width: 140, groupable: true, category: 'Work' },
+  { key: 'role', label: 'Role', type: 'string', width: 140, category: 'Work' },
   // format: plain string — use this when no JSX is needed; the numeric range filter (2 inputs +
   // a slider) is automatic for type: 'number'
   {
@@ -73,12 +80,11 @@ const COLUMNS: ColumnDef<Employee>[] = [
           }),
     aggregate: 'sum',
     // groupValue/groupFormat: a continuous column (near-unique per row) grouped by its exact
-    // value would create one group per row — bucketing into $20k ranges makes it groupable
+    // value would create one group per row — bucketing into $20k ranges keeps it useful to group
     // meaningfully. cell rendering/sort/filter above are untouched, still reading the real salary.
     // numericRangeGroup bundles both from one call instead of passing `20000`/`' USD'` twice
     // (issue #18); a null salary (Eva, just joined) lands in its own "(none)" group instead of
     // being miscounted as $0.
-    groupable: true,
     category: 'Work',
     // header shows only the $20k bucket, not the exact salary — keep the column visible
     // when grouped so the real value stays visible on each row.
@@ -97,7 +103,6 @@ const COLUMNS: ColumnDef<Employee>[] = [
     type: 'date',
     width: 100,
     defaultSortDir: 'desc',
-    groupable: true,
     category: 'Work',
     // header shows only the year, not the exact join date — keep the column visible when
     // grouped so the real date stays visible on each row.
@@ -121,7 +126,6 @@ const COLUMNS: ColumnDef<Employee>[] = [
     label: 'Status',
     type: 'string',
     width: 90,
-    groupable: true,
     render: (v) => <Badge value={String(v)} colorMap={STATUS_COLORS} />,
     renderFilterLabel: (v) => <Badge value={v} colorMap={STATUS_COLORS} />,
   },
@@ -132,6 +136,7 @@ const COLUMNS: ColumnDef<Employee>[] = [
   {
     key: 'score',
     label: 'Score',
+    groupable: false,
     type: 'number',
     width: 80,
     category: 'Performance',
@@ -156,7 +161,6 @@ const COLUMNS: ColumnDef<Employee>[] = [
     compare: compareMissingLast(
       (a, b) => TIER_ORDER.indexOf(String(a)) - TIER_ORDER.indexOf(String(b)),
     ),
-    groupable: true,
     width: 90,
     category: 'Performance',
     render: (v) =>
@@ -182,7 +186,6 @@ const COLUMNS: ColumnDef<Employee>[] = [
     key: 'skills',
     label: 'Skills',
     width: 180,
-    groupable: true,
     category: 'Performance',
     // multi-value column: grouping fans a row into one group per skill, so hiding it would
     // hide a row's other skills while looking at any one group.

@@ -378,7 +378,7 @@ describe('DataTable', () => {
 
   it('renders no toolbar when no control applies or for an initial view alone, and one for toolbarEnd, without a lone divider', () => {
     const BARE: ColumnDef<Row>[] = [
-      { key: 'name', label: 'Name', sortable: false, filterable: false },
+      { key: 'name', label: 'Name', sortable: false, filterable: false, groupable: false },
     ]
     const mountWith = (props: Partial<Parameters<typeof DataTable<Row>>[0]>) => {
       const container = document.createElement('div')
@@ -402,7 +402,9 @@ describe('DataTable', () => {
     const initial = mountWith({ initialViewState: { searchQuery: 'a' } })
     expect(initial.container.querySelector('.dt-toolbar')).toBeNull()
 
-    const sortOnly = mountWith({ columns: [{ key: 'name', label: 'Name', filterable: false }] })
+    const sortOnly = mountWith({
+      columns: [{ key: 'name', label: 'Name', filterable: false, groupable: false }],
+    })
     expect(sortOnly.container.querySelector('.dt-toolbar')).not.toBeNull()
     expect(sortOnly.container.querySelector('.dt-toolbar-divider')).toBeNull()
     for (const m of [bare, withEnd, initial, sortOnly]) m.dispose()

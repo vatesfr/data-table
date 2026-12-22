@@ -1733,9 +1733,11 @@ describe('DataTable — currentRow', () => {
 
 describe('DataTable — empty toolbar', () => {
   const BARE: ColumnDef<Row>[] = [
-    { key: 'name', label: 'Name', sortable: false, filterable: false },
+    { key: 'name', label: 'Name', sortable: false, filterable: false, groupable: false },
   ]
-  const SORT_ONLY: ColumnDef<Row>[] = [{ key: 'name', label: 'Name', filterable: false }]
+  const SORT_ONLY: ColumnDef<Row>[] = [
+    { key: 'name', label: 'Name', filterable: false, groupable: false },
+  ]
 
   it('renders no toolbar when no control applies', () => {
     const wrapper = mount(DataTable, {
@@ -2209,7 +2211,29 @@ describe('DataTable — group dropdown', () => {
   const GROUP_COLS: ColumnDef<Row>[] = [
     { key: 'name', label: 'Name', groupable: true },
     { key: 'score', label: 'Score', type: 'number', groupable: true },
+    { key: 'note', label: 'Note', value: () => '', groupable: false },
   ]
+
+  it('offers every column unless it sets groupable: false', async () => {
+    const columns: ColumnDef<Row>[] = [
+      { key: 'name', label: 'Name' },
+      { key: 'score', label: 'Score', type: 'number', groupable: false },
+    ]
+    const wrapper = mount(DataTable, { props: { data: ROWS, columns } })
+    await wrapper
+      .findAll('button')
+      .find((b) => b.text() === 'Group')!
+      .trigger('click')
+    const items = wrapper.findAll('.dt-dd-item--click').map((el) => el.text())
+    expect(items).toContain('Name')
+    expect(items).not.toContain('Score')
+  })
+
+  it('offers no grouping that would leave no column shown', () => {
+    const columns: ColumnDef<Row>[] = [{ key: 'name', label: 'Name' }]
+    const wrapper = mount(DataTable, { props: { data: ROWS, columns } })
+    expect(wrapper.findAll('button').some((b) => b.text() === 'Group')).toBe(false)
+  })
 
   it('lists a not-yet-grouped column under the add section as a real button', async () => {
     const wrapper = mount(DataTable, { props: { data: ROWS, columns: GROUP_COLS } })

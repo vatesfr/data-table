@@ -29,7 +29,7 @@ interface Employee {
 
 const COLUMNS: ColumnDef<Employee>[] = [
   { key: 'name', label: 'Name', type: 'string' },
-  { key: 'department', label: 'Department', type: 'string', groupable: true },
+  { key: 'department', label: 'Department', type: 'string' },
   {
     key: 'salary',
     label: 'Salary',
@@ -180,7 +180,7 @@ interface Game {
 
 const COLUMNS: ColumnDef<Game>[] = [
   { key: 'name', label: 'Name' },
-  { key: 'tags', label: 'Tags', groupable: true }, // no extra config needed
+  { key: 'tags', label: 'Tags' }, // no extra config needed
 ]
 
 const data = [
@@ -266,10 +266,10 @@ Its default `isMissing` check is `(v) => v == null || v === ''`; pass your own `
 
 ▶ [Try it in the demo](https://vatesfr.github.io/data-table/vanilla/#full-table)
 
-Set `groupable: true` on a column to make it available in the toolbar's Group dropdown; a grouped column disappears from the table header/cells and its rows are bucketed under a header row instead.
+Every column is available in the toolbar's Group dropdown unless it sets `groupable: false` (set it on a near-unique column, such as an id or a name, which would make one group per row); a grouped column disappears from the table header/cells and its rows are bucketed under a header row instead.
 
 ```ts
-{ key: 'department', label: 'Department', groupable: true }
+{ key: 'id', label: 'ID', groupable: false }
 ```
 
 Grouping a column also adds a matching sort for it (ascending by default), so groups have a defined order right away instead of an arbitrary one — the same sort entry shown as a chip in the active bar and a row in the Sort dropdown, reversible or removable like any other sort. Removing that sort later doesn't ungroup the column; it just goes back to an arbitrary group order.
@@ -283,7 +283,6 @@ import { bucketNumericRange, formatNumericRange, bucketDatePart, formatDatePart 
   key: 'salary',
   label: 'Salary',
   type: 'number',
-  groupable: true,
   groupValue: bucketNumericRange(20000), // 47000 -> 40000 (the range's lower bound)
   groupFormat: formatNumericRange(20000, ' USD'), // "40000–60000 USD" in the group header
 }
@@ -292,13 +291,12 @@ import { bucketNumericRange, formatNumericRange, bucketDatePart, formatDatePart 
   key: 'joined',
   label: 'Joined',
   type: 'date',
-  groupable: true,
   groupValue: bucketDatePart('year'), // any date -> "2019-01-01"
   groupFormat: formatDatePart('year'), // "2019" in the group header
 }
 ```
 
-`groupValue(value, row)` returns the bucket key — return a value whose type matches `col.type` (a number for `type: 'number'`, a `parseDate`-parseable string for `type: 'date'`) so groups still sort correctly, the same type-aware comparison a plain groupBy column already gets. `groupFormat(keyPart)` renders that bucket key for the group header (`bucketNumericRange`'s lower bound alone, e.g. `40000`, usually isn't fit to display on its own); omit it to show the raw bucket key. `bucketDatePart`/`formatDatePart` accept `'year' | 'month' | 'day'` granularity. Both bucketers return `null` for a missing (`null`/`undefined`) value rather than miscounting it (e.g. `Number(null) === 0` would otherwise merge "no value" into the real `0` bucket) — `groupFormat` renders that group as the table's `emptyValue` label (`'(none)'` in English) by default, overridable via a 3rd `missingLabel` argument.
+`groupValue(value, row, col)` returns the bucket key — return a value whose type matches `col.type` (a number for `type: 'number'`, a `parseDate`-parseable string for `type: 'date'`) so groups still sort correctly, the same type-aware comparison a plain groupBy column already gets. `groupFormat(keyPart, labels)`, only called when `groupValue` is set, renders that bucket key for the group header; it gets the key as a string (`String(bucket)`, `''` for `null`/`undefined`; an array bucket makes one group per element, and `[]` gets the table's `emptyValue` label) (`bucketNumericRange`'s lower bound alone, e.g. `40000`, usually isn't fit to display on its own); omit it to show the raw bucket key. `bucketDatePart`/`formatDatePart` accept `'year' | 'month' | 'day'` granularity. Both bucketers return `null` for a missing (`null`/`undefined`) value rather than miscounting it (e.g. `Number(null) === 0` would otherwise merge "no value" into the real `0` bucket) — `groupFormat` renders that group as the table's `emptyValue` label (`'(none)'` in English) by default, overridable via a 3rd `missingLabel` argument.
 
 For a right-skewed column spanning several orders of magnitude (review counts, hours played, file sizes), where a single linear step is either too coarse for the long tail or too fine for the low end, `bucketLogRange`/`formatLogRange` bucket on a log scale instead:
 
@@ -309,7 +307,6 @@ import { bucketLogRange, formatLogRange } from '@vates/data-table-vanilla'
   key: 'hoursPlayed',
   label: 'Hours played',
   type: 'number',
-  groupable: true,
   groupValue: bucketLogRange({ divisions: [1, 3] }), // 47 -> 30 (a half-decade "1-3-10" grid)
   groupFormat: formatLogRange({ divisions: [1, 3] }, 'h'), // "30–100h" in the group header
 }
@@ -322,14 +319,14 @@ Since `groupValue`/`groupFormat` need the same arguments (`step`/`unit`, `part`,
 ```ts
 import { numericRangeGroup, logRangeGroup } from '@vates/data-table-vanilla'
 
-{ key: 'salary', label: 'Salary', type: 'number', groupable: true, ...numericRangeGroup(20000, ' USD') }
-{ key: 'hoursPlayed', label: 'Hours played', type: 'number', groupable: true, ...logRangeGroup({ divisions: [1, 3] }, 'h') }
+{ key: 'salary', label: 'Salary', type: 'number', ...numericRangeGroup(20000, ' USD') }
+{ key: 'hoursPlayed', label: 'Hours played', type: 'number', ...logRangeGroup({ divisions: [1, 3] }, 'h') }
 ```
 
 A grouped column normally disappears from the row cells too, since its value is already shown in the group header — but that's a loss for a bucketed column (the header only shows `"40000–60000 USD"`, not the row's exact `47000`) or a multi-value column (a `["Roguelike", "Deckbuilder"]` row shows up in both groups, and hiding the column removes the only way to see its _other_ tags from within one group). Set `keepVisibleWhenGrouped: true` on such a column to keep it in the row cells even while grouped:
 
 ```ts
-{ key: 'salary', label: 'Salary', type: 'number', groupable: true, groupValue: bucketNumericRange(20000), keepVisibleWhenGrouped: true }
+{ key: 'salary', label: 'Salary', type: 'number', groupValue: bucketNumericRange(20000), keepVisibleWhenGrouped: true }
 ```
 
 ## Aggregation
@@ -446,9 +443,9 @@ interface ColumnDef<TRow extends object> {
   sortable?: boolean // default: true
   filterable?: boolean // default: true
   rangePresets?: { label: string; min?: number; max?: number }[] // number column: named ranges shown as buttons above its range filter
-  groupable?: boolean // default: false
-  groupValue?: (value: unknown, row: TRow) => unknown // bucket a groupBy value into a coarser group key; see Grouped columns
-  groupFormat?: (keyPart: string) => string // render a groupValue bucket key in the group header
+  groupable?: boolean // default: true
+  groupValue?: (value: unknown, row: TRow, col: ColumnDef<TRow>) => unknown // bucket a groupBy value into a coarser group key; see Grouped columns
+  groupFormat?: (keyPart: string, labels: DataTableLabels) => string // render a groupValue bucket key, as a string ('' for a missing one), in the group header; only called with groupValue
   keepVisibleWhenGrouped?: boolean // default: false; keep this column's cells visible even while it's grouped
   multiMode?: 'and' | 'or' // match mode for array-valued columns; default: 'or'
   aggregate?: 'sum' | 'count' | 'avg' | 'min' | 'max' | ((rows: TRow[]) => unknown) // see Aggregation
@@ -533,6 +530,10 @@ createDataTable(container, { data, columns, labels: LABELS_FR })
 ```
 
 Built-in locales: `LABELS_EN` (default), `LABELS_FR`, `LABELS_ES`, `LABELS_DE`, `LABELS_PT`.
+
+## Known limitations
+
+Importing this package needs a DOM: with no `window` (SSR, a plain Node test), loading throws `window is not defined`. In Vitest, use the `jsdom` environment.
 
 ## License
 

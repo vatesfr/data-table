@@ -1,6 +1,6 @@
 # Backlog
 
-<!-- check-docs-ignore: vflow optimize ORDER compareInOrder keepOnly parseFr colgroup -->
+<!-- check-docs-ignore: vflow optimize ORDER compareInOrder keepOnly parseFr colgroup Client-only delegateEvents -->
 
 Code health items (simplicity, duplication, maintainability, dev loop) from `vflow:optimize` reviews; UX items live in [improvements](improvements.md). A fix closes its item in one commit naming its `B<n>`, and removes it here. Line counts are reviewer estimates.
 
@@ -13,6 +13,8 @@ Impact: **high** (a use case or a common need is blocked or worked around) · **
 - **B14 · low · S** — dropdown drag-reorder row lookup (`react/src/hooks/useDropdownReorder.ts`, `vue/src/composables/useDropdownReorder.ts`, `solid/src/dragReorder.ts`) still copied 3×. A core `resolveDropdownDragRow(root, {target, clientY}, attr)` measured core +64 B against adapters −42 to −66 B gzip, so the Vue, Solid and vanilla totals grew. Direction: retry only with a more compact signature, measured with `node scripts/size-diff.mjs`.
 - **B24 · low · S** — root `package.json` `test` runs 5 vitest processes in sequence. A root `vitest.config.ts` with `projects: ['packages/*/vitest.config.ts']` ran the test step in 12 s instead of 15–17 s with the same 2,063 tests, but stage 1 of `check.mjs --staged` stayed at 15–17 s, bound by its other parallel steps. Direction: retry once type-check or build gets faster.
 - **B58 · low · M** — no supported way to animate rows sliding to their new place when sort, filters or grouping change. A consumer animates it itself, reading the private `data-row-key` (Solid/vanilla only) and listening to every pointerdown/keydown, since nothing fires before a view change re-renders. Direction: an opt-in built-in row-move animation in every adapter (preferred), or a public pre-render hook plus a documented row id → `<tr>` lookup.
+- **B59 · medium · M** — the Solid and vanilla bundles can't be imported without a DOM (SSR, prerender, a Node test importing column helpers). In the browser build of solid-js, the compiled bundle's load-time `delegateEvents()` reads `window` (`window is not defined`); under Node's default conditions, solid-js's server build rejects its hoisted `template()` calls (`Client-only API called on the server side`). Consumers load them with DOM globals and the `browser` condition (READMEs' Known limitations). Direction: a `"solid"` export condition shipping the JSX source, compiled by the consumer's vite-plugin-solid for DOM or SSR (the usual Solid library route; check the core sub-path imports resolve), else a second build compiled for SSR. Rejected: compiling with `delegateEvents: false`, which made both load in Node but ran the table's handlers before a Solid consumer's delegated ones (a cell's `stopPropagation()` no longer stopped the row click), kept clicks on its menus from reaching a page's own outside-click listeners on `document`, and may have slowed sorting by 15–20 %.
+- **B60 · low · S** — `multiValues` (`core/src/logic.ts`) turns a `null`/`undefined` array element into the literal key `'null'`/`'undefined'`, a visible group and filter checklist value, while a missing scalar becomes `''`. Direction: decide whether such elements map to `''` or are dropped, then apply it in grouping and filtering alike.
 
 ## Showcase limits
 

@@ -35,25 +35,32 @@ import ViewControls from './ViewControls.vue'
 
 const COLUMNS: ColumnDef<Employee>[] = [
   // sortable: false + filterable: false — no sort/filter UI; hidden by default via initialViewState.visibleCols
-  { key: 'id', label: 'ID', type: 'number', width: 60, sortable: false, filterable: false },
-  { key: 'name', label: 'Name', type: 'string', width: 160, pinned: true },
+  {
+    key: 'id',
+    label: 'ID',
+    type: 'number',
+    width: 60,
+    groupable: false,
+    sortable: false,
+    filterable: false,
+  },
+  { key: 'name', label: 'Name', type: 'string', width: 160, groupable: false, pinned: true },
   // category: groups this column under a named section in the Columns/Sort/Group dropdowns'
   // column lists (a submenu) and the Filter dropdown's left pane (a collapsible section) — useful
   // once a table has enough columns that a flat list is hard to scan. Department/Role/Salary/
   // Joined are grouped under "Work" below, Score/Tier/Skills under "Performance"; Name/Tenure/
   // Status are left uncategorized and render as plain rows alongside the category entries.
   //
-  // groupable: true — slot #cell-department / #filter-department / #group-department override rendering
+  // slot #cell-department / #filter-department / #group-department override rendering
   {
     key: 'department',
     label: 'Department',
     type: 'string',
     width: 130,
-    groupable: true,
     category: 'Work',
     format: (v) => String(v),
   },
-  { key: 'role', label: 'Role', type: 'string', width: 140, groupable: true, category: 'Work' },
+  { key: 'role', label: 'Role', type: 'string', width: 140, category: 'Work' },
   // format: plain string — the numeric range filter (2 inputs + a slider) is automatic for
   // type: 'number'
   {
@@ -75,12 +82,11 @@ const COLUMNS: ColumnDef<Employee>[] = [
           }),
     aggregate: 'sum',
     // groupValue/groupFormat: a continuous column (near-unique per row) grouped by its exact
-    // value would create one group per row — bucketing into $20k ranges makes it groupable
+    // value would create one group per row — bucketing into $20k ranges keeps it useful to group
     // meaningfully. cell rendering/sort/filter above are untouched, still reading the real salary.
     // numericRangeGroup bundles both from one call instead of passing `20000`/`' USD'` twice
     // (issue #18); a null salary (Eva, just joined) lands in its own "(none)" group instead of
     // being miscounted as $0.
-    groupable: true,
     category: 'Work',
     // header shows only the $20k bucket, not the exact salary — keep the column visible
     // when grouped so the real value stays visible on each row.
@@ -99,7 +105,6 @@ const COLUMNS: ColumnDef<Employee>[] = [
     type: 'date',
     width: 100,
     defaultSortDir: 'desc',
-    groupable: true,
     category: 'Work',
     // header shows only the year, not the exact join date — keep the column visible when
     // grouped so the real date stays visible on each row.
@@ -118,7 +123,7 @@ const COLUMNS: ColumnDef<Employee>[] = [
     format: (v) => Number(v).toLocaleString('en-US', { maximumFractionDigits: 1 }),
   },
   // slot #cell-status / #filter-status / #group-status override rendering
-  { key: 'status', label: 'Status', type: 'string', width: 90, groupable: true },
+  { key: 'status', label: 'Status', type: 'string', width: 90 },
   // slot #cell-score overrides rendering. compareMissingLast() (issue #15) keeps a not-yet-
   // reviewed employee's row last in the Score sort regardless of direction — null naturally
   // sorts first ascending / last descending otherwise, flipping depending on the toggle rather
@@ -126,6 +131,7 @@ const COLUMNS: ColumnDef<Employee>[] = [
   {
     key: 'score',
     label: 'Score',
+    groupable: false,
     type: 'number',
     width: 80,
     category: 'Performance',
@@ -144,7 +150,6 @@ const COLUMNS: ColumnDef<Employee>[] = [
     compare: compareMissingLast(
       (a, b) => TIER_ORDER.indexOf(String(a)) - TIER_ORDER.indexOf(String(b)),
     ),
-    groupable: true,
     category: 'Performance',
     width: 90,
   },
@@ -164,7 +169,6 @@ const COLUMNS: ColumnDef<Employee>[] = [
     key: 'skills',
     label: 'Skills',
     width: 180,
-    groupable: true,
     category: 'Performance',
     keepVisibleWhenGrouped: true,
     defaultValueSort: { by: 'count', dir: 'desc' },

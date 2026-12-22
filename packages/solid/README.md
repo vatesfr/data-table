@@ -31,7 +31,7 @@ interface Employee {
 
 const COLUMNS: ColumnDef<Employee>[] = [
   { key: 'name', label: 'Name', type: 'string' },
-  { key: 'department', label: 'Department', type: 'string', groupable: true },
+  { key: 'department', label: 'Department', type: 'string' },
   {
     key: 'salary',
     label: 'Salary',
@@ -44,6 +44,8 @@ export default function EmployeeTable(props: { employees: Employee[] }) {
   return <DataTable data={props.employees} columns={COLUMNS} />
 }
 ```
+
+Every column can be sorted, filtered, searched and grouped unless it sets `sortable`, `filterable`, `searchable` or `groupable` to `false`, e.g. `groupable: false` on a near-unique column (an id, a name) that would make one group per row; see the [vanilla README's grouped columns section](../vanilla#grouped-columns) and [column definition](../vanilla#column-definition).
 
 `data`/`columns` are tracked reactively — `props.employees` changing later is all it takes, no `createEffect` needed. CSS is injected automatically into `<head>` the first time the table mounts — there's nothing extra to import. This includes all color tokens and dark-mode overrides that activate automatically via `prefers-color-scheme: dark`; see the [theming section of the vanilla README](../vanilla#theming) for the full token table and how to override it (the CSS itself is shared between both packages).
 
@@ -114,6 +116,8 @@ const table = createTableState(data, columns, { getRowId: (row) => row.id })
 ▶ [Try it in the demo](https://vatesfr.github.io/data-table/solid/#row-selection)
 
 ## Known limitations
+
+Importing this package needs a DOM (B59 in the repository's backlog): with no `window`, loading throws `window is not defined`, and under Node's default conditions (SSR, a plain Node test) `Client-only API called on the server side`. In Vitest, use the `jsdom` environment plus vite-plugin-solid in the config, or `resolve.conditions: ['browser']` and `test.server.deps.inline: [/solid-js/, /@vates\/data-table-solid/]`.
 
 Full keyboard-nav and virtualization parity with React/Vue: the flat filter checklist is virtualized, roving Up/Down/Home/End nav inside an open dropdown, dropdown focus-on-open, Sort/Group's activate/remove focus retention, the Filter dropdown's Left/Right pane-crossing nav, and `TableBody`'s cross-page Home/End/Arrow nav are all implemented. See [docs/solid-package.md](../../docs/solid-package.md) for the full detail.
 

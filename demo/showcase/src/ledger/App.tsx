@@ -25,15 +25,15 @@ const COLUMNS: ColumnDef<Transaction>[] = [
     width: 110,
     parseDate: parseFrDate,
     defaultSortDir: 'desc',
-    groupable: true,
     // The month is the group; each line still shows its own day
     keepVisibleWhenGrouped: true,
     ...datePartGroup('month'),
   },
-  { key: 'libelle', label: 'Libellé', width: 280 },
+  { key: 'libelle', label: 'Libellé', groupable: false, width: 280 },
   // Right after Libellé, so a phone shows amounts without scrolling sideways
   {
     key: 'montant',
+    groupable: false,
     label: 'Montant',
     type: 'number',
     width: 130,
@@ -46,13 +46,12 @@ const COLUMNS: ColumnDef<Transaction>[] = [
       { label: 'Plus de 1 000 €', min: 1000 },
     ],
   },
-  { key: 'categorie', label: 'Catégorie', groupable: true, width: 150 },
-  { key: 'compte', label: 'Compte', groupable: true, width: 150 },
+  { key: 'categorie', label: 'Catégorie', width: 150 },
+  { key: 'compte', label: 'Compte', width: 150 },
   {
     key: 'pointe',
     label: 'Pointé',
     width: 80,
-    groupable: true,
     format: (v) => (v ? 'Oui' : 'Non'),
     render: (v) => <span class="check">{v ? '✓' : '—'}</span>,
   },

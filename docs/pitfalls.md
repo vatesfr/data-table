@@ -2,7 +2,7 @@
 
 Symptom first, then cause and fix. Delete entries once obsolete.
 
-<!-- check-docs-ignore: exceeded journalctl Killed chromium-browse Failed oom-kill _vts invoker Cannot uptime python3 curl ENOSPC ENOENT fatal unable TS2307 determine semantic Module EnterWorktree Port ERR_CONNECTION_REFUSED ipv4 ip_local_port_range TIME-WAIT Kiritimati Pago_Pago -->
+<!-- check-docs-ignore: exceeded journalctl Killed chromium-browse Failed oom-kill _vts invoker Cannot uptime python3 curl ENOSPC ENOENT fatal unable TS2307 determine semantic Module EnterWorktree Port ERR_CONNECTION_REFUSED ipv4 ip_local_port_range TIME-WAIT Kiritimati Pago_Pago delegateEvents template -->
 
 ## Date tests pass here and fail in another time zone
 
@@ -166,6 +166,11 @@ Symptom first, then cause and fix. Delete entries once obsolete.
 - Symptom: in a worktree made by Claude Code's `EnterWorktree`, `npm run check` fails `test` and `build` with `Cannot find package '@vitejs/plugin-react'`, while core tests pass.
 - Cause: that tool creates the worktree without running git hooks, so `post-checkout`'s `npm ci` never runs and the worktree has no `node_modules`; Node then resolves packages from the main checkout's root `node_modules` (the worktree sits inside it), which lacks the adapters' own nested deps. A plain `git worktree add` runs the hook.
 - Fix: `.claude/settings.json`'s `WorktreeCreate` hook (`scripts/hooks/worktree-create.mjs`) now creates them with `git worktree add`; in a session started before it, or if its log `~/.claude/logs/worktree-create.jsonl` shows `depsInstalled: false`, run `npm ci` in the worktree.
+
+## Importing the built Solid or vanilla adapter in Node: "window is not defined" or "Client-only API called on the server side"
+
+- Cause: the bundles are compiled for the DOM: Solid's load-time `delegateEvents()` reads `window`, and under Node's default conditions solid-js's server build rejects the hoisted `template()` calls (B59).
+- Fix: provide DOM globals and run with `--conditions=browser`, as `dist-types/require.mjs` does.
 
 ## Demo server: "Port 5898x is already in use", but nothing listens on it
 

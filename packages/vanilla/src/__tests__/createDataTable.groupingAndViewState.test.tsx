@@ -120,6 +120,24 @@ describe('createDataTable (grouping, group dropdown, pagination+grouping, search
     expect(container.querySelector('.dt-group-row')).not.toBeNull()
   })
 
+  it('offers every column unless it sets groupable: false', () => {
+    const columns: ColumnDef<Row>[] = [
+      { key: 'name', label: 'Name' },
+      { key: 'score', label: 'Score', type: 'number', groupable: false },
+    ]
+    createDataTable(container, { data: ROWS, columns })
+    openGroupDropdown(container)
+    const items = [...container.querySelectorAll('.dt-dd-item--click')].map((el) => el.textContent)
+    expect(items).toContain('Name')
+    expect(items).not.toContain('Score')
+  })
+
+  it('offers no grouping that would leave no column shown', () => {
+    createDataTable(container, { data: ROWS, columns: [{ key: 'name', label: 'Name' }] })
+    const buttons = [...container.querySelectorAll('button')].map((b) => b.textContent)
+    expect(buttons).not.toContain('Group')
+  })
+
   it('the add-group row is a real <button>, natively Tab-reachable', () => {
     createDataTable(container, { data: ROWS, columns: COLS })
     openGroupDropdown(container)
@@ -205,6 +223,7 @@ describe('createDataTable (grouping, group dropdown, pagination+grouping, search
     const cols: ColumnDef<Row>[] = [
       { key: 'name', label: 'Name', groupable: true },
       { key: 'dept', label: 'Dept', groupable: true },
+      { key: 'score', label: 'Score', groupable: false },
     ]
     createDataTable(container, { data: ROWS, columns: cols })
     openGroupDropdown(container)
@@ -227,6 +246,7 @@ describe('createDataTable (grouping, group dropdown, pagination+grouping, search
       { key: 'name', label: 'Name', groupable: true },
       { key: 'dept', label: 'Dept', groupable: true },
       { key: 'score', label: 'Score', type: 'number', groupable: true },
+      { key: 'id', label: 'ID', groupable: false },
     ]
     createDataTable(container, { data: ROWS, columns: cols })
     openGroupDropdown(container)
@@ -258,6 +278,7 @@ describe('createDataTable (grouping, group dropdown, pagination+grouping, search
     const cols: ColumnDef<Row>[] = [
       { key: 'name', label: 'Name', groupable: true },
       { key: 'dept', label: 'Dept', groupable: true },
+      { key: 'score', label: 'Score', groupable: false },
     ]
     createDataTable(container, { data: ROWS, columns: cols })
     openGroupDropdown(container)
@@ -283,6 +304,7 @@ describe('createDataTable (grouping, group dropdown, pagination+grouping, search
     const cols: ColumnDef<Row>[] = [
       { key: 'name', label: 'Name', groupable: true },
       { key: 'dept', label: 'Dept', groupable: true },
+      { key: 'score', label: 'Score', groupable: false },
     ]
     createDataTable(container, { data: ROWS, columns: cols })
     openGroupDropdown(container)
@@ -302,6 +324,7 @@ describe('createDataTable (grouping, group dropdown, pagination+grouping, search
     const cols: ColumnDef<Row>[] = [
       { key: 'name', label: 'Name', groupable: true },
       { key: 'dept', label: 'Dept', groupable: true },
+      { key: 'score', label: 'Score', groupable: false },
     ]
     createDataTable(container, { data: ROWS, columns: cols })
     openGroupDropdown(container)

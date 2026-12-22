@@ -31,17 +31,17 @@ function cpuBar(cpu: number | null) {
 
 const COLUMNS: ColumnDef<Vm>[] = [
   // Widths fit the longest value, so names and OS stay on one line
-  { key: 'name', label: 'Name', pinned: true, width: 150 },
+  { key: 'name', label: 'Name', groupable: false, pinned: true, width: 150 },
   {
     key: 'power',
     label: 'Power',
-    groupable: true,
     compare: compareInOrder(POWER_ORDER),
     render: (_, vm) => powerDot(vm.power),
     renderFilterLabel: (v) => powerDot(v as Power),
   },
   {
     key: 'cpu',
+    groupable: false,
     label: 'CPU',
     type: 'number',
     // Hottest first, machines with no sample last in both directions
@@ -49,12 +49,11 @@ const COLUMNS: ColumnDef<Vm>[] = [
     compare: compareMissingLast(),
     render: (_, vm) => cpuBar(vm.cpu),
   },
-  { key: 'pool', label: 'Pool', groupable: true, category: 'Placement' },
-  { key: 'host', label: 'Host', groupable: true, category: 'Placement' },
+  { key: 'pool', label: 'Pool', category: 'Placement' },
+  { key: 'host', label: 'Host', category: 'Placement' },
   {
     key: 'os',
     label: 'OS',
-    groupable: true,
     category: 'Placement',
     width: 120,
   },
@@ -73,7 +72,6 @@ const COLUMNS: ColumnDef<Vm>[] = [
     type: 'number',
     aggregate: 'sum',
     category: 'Resources',
-    groupable: true,
     format: (v) => `${Number(v).toLocaleString('en')} GiB`,
     ...logRangeGroup({ divisions: [1, 3] }, ' GiB'),
   },
@@ -81,7 +79,6 @@ const COLUMNS: ColumnDef<Vm>[] = [
     key: 'tags',
     label: 'Tags',
     multiMode: 'and',
-    groupable: true,
     render: (_, vm) => (
       <span class="tags">
         {vm.tags.map((t) => (
@@ -95,7 +92,6 @@ const COLUMNS: ColumnDef<Vm>[] = [
     label: 'Last boot',
     type: 'date',
     defaultSortDir: 'desc',
-    groupable: true,
     ...datePartGroup('month'),
   },
 ]

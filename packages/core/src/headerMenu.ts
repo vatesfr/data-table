@@ -33,9 +33,20 @@ export const HEADER_MENU_ITEMS: Record<
 /** The ▾ trigger's chevron, same 16×16 stroked grid as the item icons */
 export const HEADER_MENU_TRIGGER_ICON = 'M4 6l4 4 4-4'
 
+type GroupableColumn = { key: string; groupable?: boolean; keepVisibleWhenGrouped?: boolean }
+
+/**
+ * Whether the Group dropdown and header menu offer grouping by `col`, given the keys of the
+ * active (shown, ungrouped) columns: never when grouping it would leave no column to show.
+ */
+export function canGroupBy(col: GroupableColumn, activeKeys: string[]): boolean {
+  if (col.groupable === false) return false
+  return col.keepVisibleWhenGrouped === true || activeKeys.some((k) => k !== col.key)
+}
+
 /** The items `col`'s menu offers, in order; empty means the header gets no ▾ button */
 export function getHeaderMenuItems(
-  col: { key: string; filterable?: boolean; groupable?: boolean },
+  col: GroupableColumn & { filterable?: boolean },
   groupBy: string[],
   visibleColumnCount: number,
   filtered: boolean,
@@ -44,7 +55,10 @@ export function getHeaderMenuItems(
   if (col.filterable !== false) items.push('filter')
   if (filtered) items.push('clear')
   // Only a `keepVisibleWhenGrouped` column still has a header (and so this menu) once grouped
-  if (col.groupable === true) items.push(groupBy.includes(col.key) ? 'ungroup' : 'group')
+  if (groupBy.includes(col.key)) items.push('ungroup')
+  // `col` is one of the visible columns, so canGroupBy reduces to the count
+  else if (col.groupable !== false && (col.keepVisibleWhenGrouped || visibleColumnCount > 1))
+    items.push('group')
   if (visibleColumnCount > 1) items.push('hide')
   return items
 }

@@ -243,6 +243,21 @@ describe('groupText', () => {
   it('falls back to the keyPart for an unknown column', () => {
     expect(groupText(cols, ['gone'], ['x'], ROWS[0], LABELS_EN)).toBe('x')
   })
+
+  it('hands groupFormat each bucket as a string, as documented on ColumnDefBase.groupFormat', () => {
+    const rows = [{ v: 1 }, { v: null }, { v: [] }, { v: [2, 3] }]
+    const groupFormat = vi.fn((k: string) => k)
+    const bucketed = [{ key: 'v', label: 'V', groupValue: (v: unknown) => v, groupFormat }]
+    for (const g of groupData(rows, ['v'], bucketed, LABELS_EN.emptyValue))
+      groupText(bucketed, ['v'], g.keyParts, g.rows[0], LABELS_EN)
+    expect(groupFormat.mock.calls.map(([k]) => k).sort()).toEqual(
+      ['1', '', LABELS_EN.emptyValue, '2', '3'].sort(),
+    )
+    groupFormat.mockClear()
+    const unbucketed = [{ key: 'v', label: 'V', groupFormat }]
+    groupText(unbucketed, ['v'], ['1'], rows[0], LABELS_EN)
+    expect(groupFormat).not.toHaveBeenCalled()
+  })
 })
 
 // ─── searchData ───────────────────────────────────────────────────────────────
