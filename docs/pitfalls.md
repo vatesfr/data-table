@@ -103,6 +103,12 @@ Symptom first, then cause and fix. Delete entries once obsolete.
 - Cause: global search and the Filter dropdown's search share the `'Search…'` placeholder; global search comes first in DOM order.
 - Fix: take the last `getAllByPlaceholderText('Search…')` match for the filter's box.
 
+## Solid: `stopPropagation()` in an `onKeyDown` doesn't stop a `document` listener
+
+- Symptom: a test's `document` keydown spy still fires after a Solid handler called `e.stopPropagation()` (React and Vue stop it).
+- Cause: Solid delegates `onKeyDown`/`onClick`… to one listener on `document`, so the handler runs there, alongside the page's own `document` listeners.
+- Fix: a native `on:keydown` listener where a key must not reach the page (`components/SearchBox.tsx`).
+
 ## Solid/vanilla tests: no DOM reactivity under Vitest
 
 - Cause: Vitest's node-oriented resolution picks solid-js's SSR build.

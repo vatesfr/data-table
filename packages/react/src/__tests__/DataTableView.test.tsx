@@ -337,3 +337,51 @@ describe('DataTableView — header row Tab stop', () => {
     expect(next.tabIndex).toBe(-1)
   })
 })
+
+describe('DataTableView — U49: Esc in the search box', () => {
+  function pressEsc(input: HTMLInputElement, init: KeyboardEventInit = {}) {
+    let reachedDocument = false
+    const spy = () => (reachedDocument = true)
+    document.addEventListener('keydown', spy)
+    const event = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+      ...init,
+    })
+    act(() => void input.dispatchEvent(event))
+    document.removeEventListener('keydown', spy)
+    return { prevented: event.defaultPrevented, reachedDocument }
+  }
+
+  function setup(query: string) {
+    let table!: ReturnType<typeof useTableState<Row>>
+    const { container } = render(<Harness onReady={(t) => (table = t)} />)
+    // Set through the state, not typed: a query from setViewState must clear too
+    act(() => table.search.setQuery(query))
+    const input = container.querySelector<HTMLInputElement>('.dt-search-input')!
+    input.focus()
+    return { table: () => table, input }
+  }
+
+  it('clears a non-empty query, consumes the key and keeps focus', () => {
+    const { table, input } = setup(' ')
+    expect(pressEsc(input)).toEqual({ prevented: true, reachedDocument: false })
+    expect(table().search.query).toBe('')
+    expect(document.activeElement).toBe(input)
+  })
+
+  it('lets Esc through on an empty box', () => {
+    const { input } = setup('')
+    expect(pressEsc(input)).toEqual({ prevented: false, reachedDocument: true })
+  })
+
+  it('leaves the query alone while an IME composition is cancelled', () => {
+    const { table, input } = setup('ali')
+    expect(pressEsc(input, { isComposing: true })).toEqual({
+      prevented: false,
+      reachedDocument: true,
+    })
+    expect(table().search.query).toBe('ali')
+  })
+})

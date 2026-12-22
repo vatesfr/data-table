@@ -21,6 +21,14 @@ export function SearchBox<TRow extends object>(props: SearchBoxProps<TRow>) {
         placeholder={table.labels().search}
         value={table.search.query()}
         onInput={(e) => table.search.setQuery(e.currentTarget.value)}
+        // Native listener: a delegated one runs at `document`, too late to stop the page's own Esc listeners
+        on:keydown={(e) => {
+          if (e.key === 'Escape' && !e.isComposing && table.search.query() !== '') {
+            e.preventDefault()
+            e.stopPropagation()
+            table.search.setQuery('')
+          }
+        }}
       />
       <Show when={table.search.query() !== ''}>
         <button

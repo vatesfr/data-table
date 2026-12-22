@@ -55,6 +55,54 @@ describe('SearchBox', () => {
     dispose()
   })
 
+  describe('U49: Esc', () => {
+    function pressEsc(input: HTMLInputElement, init: KeyboardEventInit = {}) {
+      let reachedDocument = false
+      const spy = () => (reachedDocument = true)
+      document.addEventListener('keydown', spy)
+      const event = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      })
+      input.dispatchEvent(event)
+      document.removeEventListener('keydown', spy)
+      return { prevented: event.defaultPrevented, reachedDocument }
+    }
+
+    it('clears a non-empty query, consumes the key and keeps focus', () => {
+      const { container, table, dispose } = mount()
+      const input = container.querySelector<HTMLInputElement>('input')!
+      input.focus()
+      table.search.setQuery(' ')
+      expect(pressEsc(input)).toEqual({ prevented: true, reachedDocument: false })
+      expect(table.search.query()).toBe('')
+      expect(document.activeElement).toBe(input)
+      dispose()
+    })
+
+    it('lets Esc through on an empty box', () => {
+      const { container, dispose } = mount()
+      const input = container.querySelector<HTMLInputElement>('input')!
+      input.focus()
+      expect(pressEsc(input)).toEqual({ prevented: false, reachedDocument: true })
+      dispose()
+    })
+
+    it('leaves the query alone while an IME composition is cancelled', () => {
+      const { container, table, dispose } = mount()
+      const input = container.querySelector<HTMLInputElement>('input')!
+      table.search.setQuery('ali')
+      expect(pressEsc(input, { isComposing: true })).toEqual({
+        prevented: false,
+        reachedDocument: true,
+      })
+      expect(table.search.query()).toBe('ali')
+      dispose()
+    })
+  })
+
   it('regression: typing consecutive digits appends in order, with zero manual caret-restore code', () => {
     // Same scenario as the vanilla render()-based regression test (see createDataTable.test.ts),
     // reproduced here against the Solid component to confirm the fix is structural: Solid reuses

@@ -8,7 +8,13 @@ test('UC01.1-7 find rows in a list', async ({ page, section }) => {
   const initialNames = await names()
 
   // 1. Search
-  await dt.getByRole('textbox', { name: 'Search…' }).fill('lead')
+  const search = dt.getByRole('textbox', { name: 'Search…' })
+  // U49: Esc clears the search, focus stays in the box
+  await search.fill('zzz')
+  await search.press('Escape')
+  await expect(search).toHaveValue('')
+  await expect(search).toBeFocused()
+  await search.fill('lead')
   await expect(dt.locator('.dt-stats').getByText('7 / 20 rows')).toBeVisible()
   for (const row of await dt.locator('tbody tr').allInnerTexts()) expect(row).toMatch(/lead/i)
 

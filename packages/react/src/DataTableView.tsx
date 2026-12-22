@@ -1220,6 +1220,13 @@ export function DataTableView<TRow extends object>({
                   placeholder={L.search}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape' && !e.nativeEvent.isComposing && searchQuery !== '') {
+                      e.preventDefault()
+                      e.stopPropagation()
+                      setSearchQuery('')
+                    }
+                  }}
                 />
                 {searchQuery !== '' && (
                   <button

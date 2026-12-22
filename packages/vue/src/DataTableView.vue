@@ -854,6 +854,14 @@ function focusSearch(): void {
 function focusChipNeighbor(e: MouseEvent): void {
   chipRemovalFocusTarget(e.currentTarget as HTMLElement)?.focus()
 }
+function onSearchKeydown(e: KeyboardEvent): void {
+  if (e.key === 'Escape' && !e.isComposing && searchQuery.value !== '') {
+    e.preventDefault()
+    e.stopPropagation()
+    setSearchQuery('')
+  }
+}
+
 function clearSearchQuery(): void {
   setSearchQuery('')
   focusSearch()
@@ -1359,6 +1367,7 @@ async function onFilterDropdownKeydown(event: KeyboardEvent): Promise<void> {
             :placeholder="L.search"
             :value="searchQuery"
             @input="setSearchQuery(($event.target as HTMLInputElement).value)"
+            @keydown="onSearchKeydown"
           />
           <button
             v-if="searchQuery"
