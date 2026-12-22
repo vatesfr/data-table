@@ -7,6 +7,11 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 
 ## [Unreleased]
 
+### Added
+
+- **Build a link to any view**: every adapter exports `encodeViewState(view)`, so `` `?view=${encodeViewState(view)}` `` (or your own `paramName`) opens that view through the URL persistence helpers. Saved searches can be real links, openable in a new tab.
+- **Tell which saved view is active**: `isSameView(a, b)` compares two views ignoring key order, filter value order and empty filters, so `isSameView(saved, table.getViewState())` marks the current one.
+
 ### Changed
 
 - ⚠️ **BREAKING:** **every column is groupable by default**, like sorting and filtering: a column without `groupable` now appears in the Group dropdown and its header menu. To keep a column out, typically a near-unique one (an id, a name), set `groupable: false`, also on a column whose values are objects (shown through `render`), which would otherwise group every row together; `groupable: true` is no longer needed.

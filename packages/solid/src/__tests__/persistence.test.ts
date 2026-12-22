@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { createRoot } from 'solid-js'
-import { encodeViewState, decodeViewState } from '@vates/data-table-core/internal'
+import { decodeViewState } from '@vates/data-table-core/internal'
+import { encodeViewState } from '../index'
 import { createTableState } from '../createTableState'
 import { usePersistedView, useUrlView, resetView, usePersistence } from '../persistence'
 import type { ColumnDef } from '../types'
@@ -95,6 +96,20 @@ describe('useUrlView', () => {
     window.history.replaceState(null, '', `/?view=${encodeViewState({ searchQuery: 'abc' })}`)
     const { table, dispose } = mountTable((t) => useUrlView(t))
     expect(table.search.query()).toBe('abc')
+    dispose()
+  })
+
+  it('a link to a partial view keeps the table defaults for the rest (B30)', () => {
+    const sorts = [{ key: 'score', dir: 'desc' as const }]
+    window.history.replaceState(null, '', `/?view=${encodeViewState({ searchQuery: 'a' })}`)
+    let table!: ReturnType<typeof createTableState<Row>>
+    const dispose = createRoot((d) => {
+      table = createTableState(ROWS, COLS, { initialViewState: { sorts } })
+      useUrlView(table)
+      return d
+    })
+    // The initial sort, kept, stays out of the snapshot
+    expect(table.getViewState()).toEqual({ searchQuery: 'a' })
     dispose()
   })
 

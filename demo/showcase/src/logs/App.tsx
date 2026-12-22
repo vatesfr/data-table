@@ -4,6 +4,8 @@ import {
   createTableState,
   DataTableView,
   datePartGroup,
+  encodeViewState,
+  isSameView,
   logRangeGroup,
   useUrlView,
   type ColumnDef,
@@ -79,16 +81,7 @@ const COLUMNS: ColumnDef<LogEvent>[] = [
 
 const ERRORS_ONLY: TableViewState = { excludeFilters: { level: ['debug', 'info', 'warn'] } }
 
-// Limit: B30 — `encodeViewState` isn't public, so these can't be plain `<a href="?view=…">`
-// links (open in a new tab, copy before applying); they apply the view in place instead
-// Limit: B42 — no public way to compare two views: JSON with sorted keys, so field order can't matter
-const viewKey = (view: TableViewState) =>
-  JSON.stringify(view, (_, v: unknown) =>
-    v && typeof v === 'object' && !Array.isArray(v)
-      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b)))
-      : v,
-  )
-
+// Real links: open in a new tab or copy before applying; a plain click applies in place
 const SAVED_SEARCHES: { label: string; view: TableViewState }[] = [
   { label: 'Errors only', view: ERRORS_ONLY },
   { label: 'Slow (≥ 1 s)', view: { rangeFilters: { durationMs: { min: '1000', max: '' } } } },
@@ -109,7 +102,13 @@ export function App() {
   // The whole view lives in `?view=…`: a copied URL reopens the same search
   useUrlView(table)
 
-  const currentView = createMemo(() => viewKey(table.getViewState()))
+  const currentView = createMemo(() => table.getViewState())
+  // A reload would regenerate every event
+  const applyInPlace = (e: MouseEvent, view: TableViewState) => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    table.setViewState(view)
+  }
 
   const levelCounts = createMemo(() => {
     const counts: Record<Level, number> = { debug: 0, info: 0, warn: 0, error: 0 }
@@ -151,12 +150,13 @@ export function App() {
         <nav class="saved" aria-label="Saved searches">
           <For each={SAVED_SEARCHES}>
             {(s) => (
-              <button
-                aria-pressed={viewKey(s.view) === currentView()}
-                onClick={() => table.setViewState(s.view)}
+              <a
+                href={`?view=${encodeViewState(s.view)}`}
+                aria-current={isSameView(s.view, currentView()) ? 'true' : undefined}
+                onClick={(e) => applyInPlace(e, s.view)}
               >
                 {s.label}
-              </button>
+              </a>
             )}
           </For>
         </nav>

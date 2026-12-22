@@ -497,6 +497,8 @@ useUrlView(table) // reflected in ?view=... — reload the page or share the lin
 
 To persist a view somewhere else (e.g. a backend), call `getViewState()`/`setViewState(view)` directly — these helpers work with any object shaped like `{ getViewState(), setViewState(view) }`, so `table` (or anything else with that shape) can be passed in.
 
+For saved views or shared links, `encodeViewState(view)` builds the URL param's value — `` `?view=${encodeViewState(view)}` `` opens that view through `useUrlView` — and `isSameView(saved, table.getViewState())` tells whether the table shows a saved view (key, filter value and column visibility order don't matter; page and collapsed groups do).
+
 `<DataTable>` builds its own `useTableState` internally, so these hooks can't reach it — see `DataTableView` below for the built-in UI wired to a `useTableState` instance you own.
 
 ## `DataTableView` — the built-in UI, state you own

@@ -101,6 +101,8 @@ const { reset } = usePersistence(table, { storageKey: 'my-table-view', paramName
 
 To persist a view somewhere else (e.g. a backend), call `getViewState()`/`setViewState(view)` directly — these helpers work with any object shaped like `{ getViewState(), setViewState(view) }`.
 
+For saved views or shared links, `encodeViewState(view)` builds the URL param's value — `` `?view=${encodeViewState(view)}` `` opens that view through `useUrlView` — and `isSameView(saved, table.getViewState())` tells whether the table shows a saved view (key, filter value and column visibility order don't matter; page and collapsed groups do).
+
 `<DataTable>` builds its own `createTableState` internally, so these helpers can't reach it — see the `createTableState`/`DataTableView` section above for the split that lets you own the state yourself.
 
 ## Selection, row click, keyboard navigation, view persistence

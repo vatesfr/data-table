@@ -40,6 +40,8 @@ export {
 // Ready-made compares: pin a value (missing data, by default) last regardless of sort direction,
 // and rank an ordinal column — see `ColumnDefBase.compare` in the docs.
 export { compareMissingLast, compareInOrder }
+// Share links to a view (`?view=…`) and matching a saved view — see docs/view-persistence.md.
+export { encodeViewState, isSameView } from '@vates/data-table-core'
 
 export { createTableState } from './createTableState'
 export type { TableState, CreateTableStateOptions } from './createTableState'

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { encodeViewState, decodeViewState } from '@vates/data-table-core/internal'
-import { createDataTable } from '../index'
+import { decodeViewState } from '@vates/data-table-core/internal'
+import { createDataTable, encodeViewState } from '../index'
 import { persistViewToLocalStorage, syncViewToUrl, resetView, persistView } from '../persistence'
 import type { ColumnDef } from '../types'
 import { encodeRawView } from '../../../core/src/__tests__/encodeRawView'
@@ -100,6 +100,19 @@ describe('persistence helpers', () => {
       const table = createDataTable(container, { data: ROWS, columns: COLS })
       syncViewToUrl(table)
       expect(table.getViewState()).toEqual({ searchQuery: 'abc' })
+    })
+
+    it('a link to a partial view keeps the table defaults for the rest (B30)', () => {
+      const sorts = [{ key: 'score', dir: 'desc' as const }]
+      window.history.replaceState(null, '', `/?view=${encodeViewState({ searchQuery: 'a' })}`)
+      const table = createDataTable(container, {
+        data: ROWS,
+        columns: COLS,
+        initialViewState: { sorts },
+      })
+      syncViewToUrl(table)
+      // The initial sort, kept, stays out of the snapshot
+      expect(table.getViewState()).toEqual({ searchQuery: 'a' })
     })
 
     it('writes the view to the URL when it changes', () => {

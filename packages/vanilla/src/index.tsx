@@ -37,6 +37,8 @@ export {
 // Ready-made compare for pinning a value (missing data, by default) last regardless of sort
 // direction — see `ColumnDefBase.compare` in the docs.
 export { compareMissingLast, compareInOrder } from '@vates/data-table-core'
+// Share links to a view (`?view=…`) and matching a saved view — see docs/view-persistence.md.
+export { encodeViewState, isSameView } from '@vates/data-table-core'
 export type { DatePart, LogRangeOptions } from '@vates/data-table-core'
 
 // Solid setters treat a function argument as an updater, and several of these values are functions.

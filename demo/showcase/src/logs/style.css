@@ -67,8 +67,10 @@ body {
   border-radius: 4px;
 }
 
-.saved button,
+.saved a,
 .copy {
+  display: inline-block;
+  text-decoration: none;
   font: inherit;
   font-size: 12px;
   padding: 4px 10px;
@@ -79,12 +81,12 @@ body {
   cursor: pointer;
 }
 
-.saved button:hover,
+.saved a:hover,
 .copy:hover {
   border-color: #ef4444;
 }
 
-.saved button[aria-pressed='true'] {
+.saved a[aria-current='true'] {
   color: #fca5a5;
   background: var(--color-background-danger);
   border-color: #ef4444;
