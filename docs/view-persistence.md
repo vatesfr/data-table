@@ -16,4 +16,15 @@ Actually writing a view to `localStorage` or the URL is opt-in, via separate hel
 
 Both URL helpers only apply state when the param is actually present and decodes successfully — an absent or malformed param leaves whatever state is already there alone rather than forcing a reset to defaults. This matters when composing both helpers (as the demos do): on a plain reload with no `view` param, the URL helper's hydration step must not clobber the localStorage-restored view with an empty one. For the same reason, once a view returns to its construction-time defaults, `usePersistedView`/`persistViewToLocalStorage` removes the `localStorage` key entirely rather than writing an encoded-but-empty value — matching `useUrlView`/`syncViewToUrl`'s existing behavior of deleting the query param in that case, so `resetView`'s own `removeItem` can't be immediately undone by a persistence hook's next save.
 
-<!-- check-docs-ignore: encodeURIComponent defaultVisibleColumns defaultPageSize -->
+## Links and saved views
+
+- `encodeViewState` (public, re-exported by every adapter) builds a link to a view: `` `?${new URLSearchParams({ view: encodeViewState(view) })}` `` (or the app's `paramName`), opened by the URL helpers above. `decodeViewState` stays internal: those helpers read links.
+- A link to a partial view applies on top of `initialViewState`, like `setViewState`. Don't link `{}`: its string is `e30`, while the URL helpers drop the param for an empty view.
+- `isSameView(a, b)` (public) tells whether `setViewState(a)` and `setViewState(b)` give the same table, so `isSameView(saved, table.getViewState())` marks the active saved view.
+  - A field set to `undefined` counts as absent; an empty one (`sorts: []`) doesn't, since it overrides `initialViewState`.
+  - Ignored: record key order, filter value order, `visibleCols` and `collapsedGroups` order, empty filter lists and ranges.
+  - Counted: `sorts`, `groupBy` and `columnOrder` order; `page`, `pageSize` and `collapsedGroups` (paging through a saved view unmarks it).
+  - Structural only, with no `initialViewState` resolution: compare against `getViewState()`, whose output is normalized. Malformed input (stale storage) returns `false`.
+- Rejected: `encodeViewState(a) === encodeViewState(b)` (record key and value order leak into the string); a `viewUrl()` helper (the link is one line; merging the app's other query params is the app's job).
+
+<!-- check-docs-ignore: encodeURIComponent defaultVisibleColumns defaultPageSize viewUrl -->

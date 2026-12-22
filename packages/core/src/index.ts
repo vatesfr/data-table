@@ -26,6 +26,7 @@ export {
 } from './logic'
 
 export type { TableViewState } from './view'
+export { encodeViewState, isSameView } from './view'
 
 export { LABELS_EN as DEFAULT_LABELS } from './locales'
 // Locales hold only public locale objects

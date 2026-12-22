@@ -1,7 +1,8 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
 import { mount } from '@vue/test-utils'
-import { encodeViewState, decodeViewState } from '@vates/data-table-core/internal'
+import { decodeViewState } from '@vates/data-table-core/internal'
+import { encodeViewState } from '../index'
 import { useTableState } from '../useTableState'
 import { usePersistedView, useUrlView, resetView, usePersistence } from '../persistence'
 import type { ColumnDef } from '../types'
@@ -95,6 +96,23 @@ describe('useUrlView', () => {
     window.history.replaceState(null, '', `/?view=${encodeViewState({ searchQuery: 'abc' })}`)
     const { table } = mountWithTableState((t) => useUrlView(t))
     expect(table.search.query.value).toBe('abc')
+  })
+
+  it('a link to a partial view keeps the table defaults for the rest (B30)', () => {
+    const sorts = [{ key: 'score', dir: 'desc' as const }]
+    window.history.replaceState(null, '', `/?view=${encodeViewState({ searchQuery: 'a' })}`)
+    let table!: Table
+    mount(
+      defineComponent({
+        setup() {
+          table = useTableState(ROWS, COLS, { initialViewState: { sorts } })
+          useUrlView(table)
+          return () => h('div')
+        },
+      }),
+    )
+    // The initial sort, kept, stays out of the snapshot
+    expect(table.getViewState()).toEqual({ searchQuery: 'a' })
   })
 
   it('writes the view to the URL when it changes', async () => {

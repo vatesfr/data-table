@@ -5,6 +5,7 @@ import {
   resolveViewState,
   buildViewStateSnapshot,
   isViewClearable,
+  isSameView,
   type TableViewState,
   type ViewStateSnapshotInput,
 } from '../view'
@@ -95,6 +96,90 @@ describe('encodeViewState / decodeViewState', () => {
   it('returns undefined for malformed input', () => {
     expect(decodeViewState('not valid base64url!!!')).toBeUndefined()
     expect(decodeViewState('')).toBeUndefined()
+  })
+})
+
+describe('isSameView', () => {
+  const same = (a: TableViewState, b: TableViewState) => {
+    // Symmetric by construction: check both ways
+    expect(isSameView(b, a)).toBe(isSameView(a, b))
+    return isSameView(a, b)
+  }
+
+  it('treats an undefined field as absent, but an empty field as set', () => {
+    expect(same({}, {})).toBe(true)
+    expect(same({ sorts: undefined }, {})).toBe(true)
+    expect(same({}, { sorts: [] })).toBe(false)
+    expect(same({}, { searchQuery: '' })).toBe(false)
+  })
+
+  it('ignores empty filter lists and ranges inside a set field', () => {
+    expect(same({ filters: { a: [] } }, { filters: {} })).toBe(true)
+    expect(same({ filters: { a: [] } }, {})).toBe(false)
+    expect(same({ excludeFilters: { a: [] } }, { excludeFilters: {} })).toBe(true)
+    expect(same({ rangeFilters: { a: { min: '', max: '' } } }, { rangeFilters: {} })).toBe(true)
+  })
+
+  it('ignores key order in every record field', () => {
+    expect(same({ filters: { a: ['1'], b: ['2'] } }, { filters: { b: ['2'], a: ['1'] } })).toBe(
+      true,
+    )
+    expect(
+      same({ excludeFilters: { a: ['1'], b: ['2'] } }, { excludeFilters: { b: ['2'], a: ['1'] } }),
+    ).toBe(true)
+    expect(
+      same({ filterModes: { a: 'and', b: 'or' } }, { filterModes: { b: 'or', a: 'and' } }),
+    ).toBe(true)
+    const r = { min: '1', max: '' }
+    expect(same({ rangeFilters: { a: r, b: r } }, { rangeFilters: { b: r, a: r } })).toBe(true)
+    expect(same({ filterModes: { a: 'and' } }, { filterModes: { a: 'or' } })).toBe(false)
+  })
+
+  it('compares filter values, visible columns and collapsed groups as sets', () => {
+    expect(same({ filters: { a: ['1', '2'] } }, { filters: { a: ['2', '1'] } })).toBe(true)
+    expect(same({ filters: { a: ['1'] } }, { filters: { a: ['1', '2'] } })).toBe(false)
+    expect(same({ excludeFilters: { a: ['1', '2'] } }, { excludeFilters: { a: ['2', '1'] } })).toBe(
+      true,
+    )
+    expect(same({ visibleCols: ['a', 'b'] }, { visibleCols: ['b', 'a'] })).toBe(true)
+    expect(same({ visibleCols: ['a'] }, { visibleCols: ['a', 'b'] })).toBe(false)
+    expect(same({ collapsedGroups: ['x', 'y'] }, { collapsedGroups: ['y', 'x'] })).toBe(true)
+  })
+
+  it('keeps order where it changes the table', () => {
+    const asc = { key: 'a', dir: 'asc' } as const
+    const desc = { key: 'b', dir: 'desc' } as const
+    expect(same({ sorts: [asc, desc] }, { sorts: [desc, asc] })).toBe(false)
+    expect(same({ sorts: [asc] }, { sorts: [{ key: 'a', dir: 'desc' }] })).toBe(false)
+    expect(same({ groupBy: ['a', 'b'] }, { groupBy: ['b', 'a'] })).toBe(false)
+    expect(same({ columnOrder: ['a', 'b'] }, { columnOrder: ['b', 'a'] })).toBe(false)
+    expect(same({ sorts: [asc, desc] }, { sorts: [asc, desc] })).toBe(true)
+  })
+
+  it('compares page, page size and search', () => {
+    expect(same({ page: 1 }, { page: 2 })).toBe(false)
+    expect(same({ pageSize: 10 }, { pageSize: 10 })).toBe(true)
+    expect(same({ searchQuery: 'a' }, { searchQuery: 'b' })).toBe(false)
+  })
+
+  it('returns false instead of throwing on malformed input (stale storage)', () => {
+    const bad = { sorts: 'x' } as unknown as TableViewState
+    expect(same(bad, bad)).toBe(false)
+    expect(same(null as unknown as TableViewState, {})).toBe(false)
+  })
+
+  it('matches getViewState() after setViewState(view), as a saved view check does', () => {
+    const initialViewState: TableViewState = { sorts: [{ key: 'score', dir: 'desc' }] }
+    for (const saved of [
+      {},
+      { excludeFilters: { dept: ['b', 'a'] } },
+      { rangeFilters: { score: { min: '1', max: '' } }, groupBy: ['dept'] },
+      { searchQuery: 'x', sorts: [] },
+    ] satisfies TableViewState[]) {
+      const resolved = resolveViewState(saved, COLS, initialViewState)
+      const view = buildViewStateSnapshot({ ...resolved, columns: COLS, initialViewState })
+      expect(isSameView(view, saved)).toBe(true)
+    }
   })
 })
 

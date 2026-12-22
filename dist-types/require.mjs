@@ -21,5 +21,7 @@ for (const [pkg, name] of Object.entries(expected)) {
   const main = require(`@vates/data-table-${pkg}`)
   const theme = require(`@vates/data-table-${pkg}/theme`)
   assert.ok(main[name], `@vates/data-table-${pkg} exports ${name}`)
+  for (const fn of ['encodeViewState', 'isSameView'])
+    assert.equal(typeof main[fn], 'function', `@vates/data-table-${pkg} exports ${fn}`)
   assert.equal(typeof theme.renderThemeCss, 'function', `@vates/data-table-${pkg}/theme`)
 }

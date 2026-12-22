@@ -517,6 +517,8 @@ resetButton.addEventListener('click', () => resetView(table))
 
 To persist a view somewhere else (e.g. a backend), call `getViewState()`/`setViewState(view)`/`onViewChange(cb)` directly — these helpers work with any object shaped like that, so `table` (or anything else with that shape) can be passed in.
 
+For saved views or shared links, `encodeViewState(view)` builds the URL param's value — `` `?view=${encodeViewState(view)}` `` opens that view through `syncViewToUrl` — and `isSameView(saved, table.getViewState())` tells whether the table shows a saved view (key, filter value and column visibility order don't matter; page and collapsed groups do).
+
 ## i18n
 
 ▶ [Try it in the demo](https://vatesfr.github.io/data-table/vanilla/#i18n)

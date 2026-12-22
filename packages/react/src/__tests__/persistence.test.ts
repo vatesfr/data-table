@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
-import { encodeViewState, decodeViewState } from '@vates/data-table-core/internal'
+import { decodeViewState } from '@vates/data-table-core/internal'
+import { encodeViewState } from '../index'
 import { useTableState } from '../useTableState'
 import { usePersistedView, useUrlView, resetView, usePersistence } from '../persistence'
 import type { ColumnDef } from '../types'
@@ -100,6 +101,18 @@ describe('useUrlView', () => {
       return table
     })
     expect(result.current.search.query).toBe('abc')
+  })
+
+  it('a link to a partial view keeps the table defaults for the rest (B30)', () => {
+    const sorts = [{ key: 'score', dir: 'desc' as const }]
+    window.history.replaceState(null, '', `/?view=${encodeViewState({ searchQuery: 'a' })}`)
+    const { result } = renderHook(() => {
+      const table = useTableState(ROWS, COLS, { initialViewState: { sorts } })
+      useUrlView(table)
+      return table
+    })
+    // The initial sort, kept, stays out of the snapshot
+    expect(result.current.getViewState()).toEqual({ searchQuery: 'a' })
   })
 
   it('writes the view to the URL when it changes', () => {

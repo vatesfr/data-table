@@ -172,6 +172,48 @@ function sameRangeMap(a: Record<string, RangeFilter>, b: Record<string, RangeFil
   return sameRecord(nonEmpty(a), nonEmpty(b), (x, y) => x.min === y.min && x.max === y.max)
 }
 
+type FieldEq = {
+  [K in keyof TableViewState]-?: (
+    a: NonNullable<TableViewState[K]>,
+    b: NonNullable<TableViewState[K]>,
+  ) => boolean
+}
+const sameSetOf = (a: string[], b: string[]) => sameStringSet(new Set(a), new Set(b))
+const VIEW_FIELD_EQ: FieldEq = {
+  visibleCols: sameSetOf,
+  columnOrder: sameStringArray,
+  sorts: sameSorts,
+  filters: (a, b) => sameFilterMap(toSetMap(a), toSetMap(b)),
+  excludeFilters: (a, b) => sameFilterMap(toSetMap(a), toSetMap(b)),
+  filterModes: (a, b) => sameRecord(a, b, Object.is),
+  rangeFilters: sameRangeMap,
+  groupBy: sameStringArray,
+  collapsedGroups: sameSetOf,
+  page: Object.is,
+  pageSize: Object.is,
+  searchQuery: Object.is,
+}
+
+/**
+ * Whether `setViewState(a)` and `setViewState(b)` give the same table, so a saved view can be
+ * matched against `getViewState()`. A field set to `undefined` counts as absent, but an empty one
+ * (`sorts: []`) doesn't: it overrides `initialViewState`. Ignores record key order, filter value,
+ * `visibleCols` and `collapsedGroups` order, empty filter lists and ranges; `sorts`, `groupBy`
+ * and `columnOrder` order counts. Returns `false` instead of throwing on malformed input.
+ */
+export function isSameView(a: TableViewState, b: TableViewState): boolean {
+  try {
+    return (Object.keys(VIEW_FIELD_EQ) as (keyof TableViewState)[]).every((k) => {
+      const x = a[k]
+      const y = b[k]
+      const eq = VIEW_FIELD_EQ[k] as (x: unknown, y: unknown) => boolean
+      return x === undefined || y === undefined ? x === y : eq(x, y)
+    })
+  } catch {
+    return false
+  }
+}
+
 /** The bag of current plain state values `buildViewStateSnapshot` reads `getViewState()` from. */
 export interface ViewStateSnapshotInput<
   TRow extends object = Record<string, unknown>,

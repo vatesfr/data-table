@@ -26,11 +26,12 @@ DEFAULT_LABELS
 ;(bucketLogRange, formatLogRange, logRangeGroup)
 compareMissingLast
 compareInOrder
+;(encodeViewState, isSameView)
 
 // + every named locale export from `./locales` (LABELS_EN, LABELS_FR, LABELS_ES, LABELS_DE, LABELS_PT)
 ```
 
-Everything else described below the fold in this README — `filterData`, `sortData`, `groupData`, selection/keyboard-nav/pagination helpers, `encodeViewState`/`decodeViewState`, view-persistence helpers, and more — lives in **`@vates/data-table-core/internal`** instead. That sub-path exists solely so the adapter packages can share implementation code with each other while building their own `useTableState`/`createTableState`/persistence layer; it is **not a supported public API** and may change shape without a major version bump. If you're consuming one of the adapter packages, get what you need from that adapter directly rather than reaching into `@vates/data-table-core` or `@vates/data-table-core/internal` yourself.
+Everything else described below the fold in this README — `filterData`, `sortData`, `groupData`, selection/keyboard-nav/pagination helpers, `decodeViewState`, view-persistence helpers, and more — lives in **`@vates/data-table-core/internal`** instead. That sub-path exists solely so the adapter packages can share implementation code with each other while building their own `useTableState`/`createTableState`/persistence layer; it is **not a supported public API** and may change shape without a major version bump. If you're consuming one of the adapter packages, get what you need from that adapter directly rather than reaching into `@vates/data-table-core` or `@vates/data-table-core/internal` yourself.
 
 `@vates/data-table-core/locales` and `@vates/data-table-core/theme` are unaffected by this split — see their own sections below.
 
@@ -212,6 +213,7 @@ searchData(data, query, index) // filter rows (any subset of the indexed ones) b
 ```ts
 encodeViewState(view) // TableViewState -> compact, URL-safe string (base64url of a shortened JSON shape; fields at their default are omitted)
 decodeViewState(encoded) // string -> TableViewState, or undefined if the input is malformed
+isSameView(a, b) // whether setViewState(a) and setViewState(b) give the same table
 ```
 
 ### Theme
