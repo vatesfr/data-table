@@ -103,9 +103,9 @@ export function App() {
   useUrlView(table)
 
   const currentView = createMemo(() => table.getViewState())
-  // A plain click skips the reload, which would regenerate every event
+  // A reload would regenerate every event
   const applyInPlace = (e: MouseEvent, view: TableViewState) => {
-    if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
     e.preventDefault()
     table.setViewState(view)
   }
@@ -151,7 +151,7 @@ export function App() {
           <For each={SAVED_SEARCHES}>
             {(s) => (
               <a
-                href={`?${new URLSearchParams({ view: encodeViewState(s.view) })}`}
+                href={`?view=${encodeViewState(s.view)}`}
                 aria-current={isSameView(s.view, currentView()) ? 'true' : undefined}
                 onClick={(e) => applyInPlace(e, s.view)}
               >

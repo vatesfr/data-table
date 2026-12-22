@@ -168,16 +168,33 @@ describe('isSameView', () => {
     expect(same(null as unknown as TableViewState, {})).toBe(false)
   })
 
-  it('matches getViewState() after setViewState(view), as a saved view check does', () => {
-    const initialViewState: TableViewState = { sorts: [{ key: 'score', dir: 'desc' }] }
-    for (const saved of [
+  it('matches getViewState() after setViewState(view), for the showcase saved views', () => {
+    // What setViewState/getViewState run, on the showcase logs and users pages' columns and views
+    const columns: ColumnDefBase[] = [
+      'timestamp',
+      'level',
+      'durationMs',
+      'status',
+      'service',
+      'mfa',
+    ].map((key) => ({ key, label: key }))
+    const initialViewState: TableViewState = {
+      sorts: [{ key: 'timestamp', dir: 'desc' }],
+      pageSize: 100,
+    }
+    const errorsOnly = { excludeFilters: { level: ['debug', 'info', 'warn'] } }
+    const views: TableViewState[] = [
       {},
-      { excludeFilters: { dept: ['b', 'a'] } },
-      { rangeFilters: { score: { min: '1', max: '' } }, groupBy: ['dept'] },
+      errorsOnly,
+      { rangeFilters: { durationMs: { min: '1000', max: '' } } },
+      { rangeFilters: { status: { min: '500', max: '599' } }, groupBy: ['service'] },
+      { searchQuery: 'checkout', ...errorsOnly },
+      { excludeFilters: { mfa: ['Yes'] } },
       { searchQuery: 'x', sorts: [] },
-    ] satisfies TableViewState[]) {
-      const resolved = resolveViewState(saved, COLS, initialViewState)
-      const view = buildViewStateSnapshot({ ...resolved, columns: COLS, initialViewState })
+    ]
+    for (const saved of views) {
+      const resolved = resolveViewState(saved, columns, initialViewState)
+      const view = buildViewStateSnapshot({ ...resolved, columns, initialViewState })
       expect(isSameView(view, saved)).toBe(true)
     }
   })

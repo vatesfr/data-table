@@ -179,12 +179,14 @@ type FieldEq = {
   ) => boolean
 }
 const sameSetOf = (a: string[], b: string[]) => sameStringSet(new Set(a), new Set(b))
+const sameFilters = (a: Record<string, string[]>, b: Record<string, string[]>) =>
+  sameFilterMap(toSetMap(a), toSetMap(b))
 const VIEW_FIELD_EQ: FieldEq = {
   visibleCols: sameSetOf,
   columnOrder: sameStringArray,
   sorts: sameSorts,
-  filters: (a, b) => sameFilterMap(toSetMap(a), toSetMap(b)),
-  excludeFilters: (a, b) => sameFilterMap(toSetMap(a), toSetMap(b)),
+  filters: sameFilters,
+  excludeFilters: sameFilters,
   filterModes: (a, b) => sameRecord(a, b, Object.is),
   rangeFilters: sameRangeMap,
   groupBy: sameStringArray,

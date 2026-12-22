@@ -18,7 +18,7 @@ Both URL helpers only apply state when the param is actually present and decodes
 
 ## Links and saved views
 
-- `encodeViewState` (public, re-exported by every adapter) builds a link to a view: `` `?${new URLSearchParams({ view: encodeViewState(view) })}` `` (or the app's `paramName`), opened by the URL helpers above. `decodeViewState` stays internal: those helpers read links.
+- `encodeViewState` (public, re-exported by every adapter) builds a link to a view: `` `?view=${encodeViewState(view)}` `` (base64url, no escaping needed; or the app's `paramName`), opened by the URL helpers above. `decodeViewState` stays internal: those helpers read links.
 - A link to a partial view applies on top of `initialViewState`, like `setViewState`. Don't link `{}`: its string is `e30`, while the URL helpers drop the param for an empty view.
 - `isSameView(a, b)` (public) tells whether `setViewState(a)` and `setViewState(b)` give the same table, so `isSameView(saved, table.getViewState())` marks the active saved view.
   - A field set to `undefined` counts as absent; an empty one (`sorts: []`) doesn't, since it overrides `initialViewState`.
