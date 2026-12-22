@@ -582,16 +582,31 @@ describe('filterData / sortData', () => {
   })
 
   // A stale shared view, or a column removed at runtime, must not empty the table (B61)
-  it('ignores include, exclude and range filters on a key with no column', () => {
+  it('ignores include, exclude and range filters on a key no column or row has', () => {
     const result = filterData(
       ROWS,
       { gone: new Set(['x']) },
-      { salary: { min: '1', max: '' } },
-      ROW_COLS.filter((c) => c.key !== 'salary'),
+      { rangeGone: { min: '1', max: '' } },
+      ROW_COLS,
       '(none)',
       { name: new Set(['Bob']), alsoGone: new Set(['y']) },
     )
     expect(result.map((r) => r.name)).toEqual(['Alice', 'Clara', 'David'])
+  })
+
+  it('filters on a row field that has no column, read as a plain value', () => {
+    const cols = ROW_COLS.filter((c) => c.key !== 'salary' && c.key !== 'name')
+    const result = filterData(
+      ROWS,
+      { name: new Set(['Alice', 'Bob', 'Clara']) },
+      { salary: { min: '1', max: '90000' } },
+      cols,
+      '(none)',
+      { name: new Set(['Bob']) },
+    )
+    const expected = ROWS.filter((r) => ['Alice', 'Clara'].includes(r.name) && r.salary <= 90000)
+    expect(result.map((r) => r.name)).toEqual(expected.map((r) => r.name))
+    expect(expected.length).toBeGreaterThan(0)
   })
 
   it('range-filters using a computed column value', () => {

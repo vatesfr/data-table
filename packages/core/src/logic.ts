@@ -100,10 +100,23 @@ function buildColByKey<TRow extends object>(
 }
 
 /**
+ * A filter key's column. A key with no column reads the row field as a plain column if any row
+ * has it (a filter set in code); else `undefined`, so `filterData` skips it instead of matching
+ * `undefined`, which would empty the table (a stale shared view, B61).
+ */
+function filterColumn<TRow extends object>(
+  colByKey: Map<string, ColumnDefBase<TRow>>,
+  key: string,
+  data: TRow[],
+): ColumnDefBase<TRow> | undefined {
+  return colByKey.get(key) ?? (data.some((r) => key in r) ? { key, label: key } : undefined)
+}
+
+/**
  * Resolves a row's value for a given key — via the column's own accessor (`getColumnValue`,
  * which honors `col.value`) when a matching column exists, or a plain `row[key]` lookup when it
  * doesn't (a groupBy key with no corresponding column definition still needs to resolve to
- * *something*). `filterData` instead skips such keys.
+ * *something*).
  */
 function resolveValue<TRow extends object>(
   col: ColumnDefBase<TRow> | undefined,
@@ -290,12 +303,11 @@ export function filterData<TRow extends object>(
   let result = [...data]
   const colByKey = buildColByKey(columns)
 
-  // A key with no column (stale shared view, column removed at runtime) is ignored, not matched
-  // against `undefined`, which would empty the table; the view keeps it for when it comes back.
+  // A key no column nor row has is skipped (`filterColumn`); the view keeps it for when it comes back.
   // Iterate the row's few values against an O(1) `Set.has`, never `.includes` per filter value
   // (docs/performance.md); `rowValueSet` only for "and" mode.
   for (const [key, vals] of Object.entries(filters)) {
-    const col = colByKey.get(key)
+    const col = filterColumn(colByKey, key, data)
     if (vals.size === 0 || !col) continue
     const mode = filterMatchMode(filterModes, key, col, data)
     result = result.filter((row) => {
@@ -313,7 +325,7 @@ export function filterData<TRow extends object>(
   // only ever governs the include side): "not tagged Action" should exclude a row the moment
   // Action shows up among its tags, regardless of how the column's include matches are combined.
   for (const [key, vals] of Object.entries(excludeFilters)) {
-    const col = colByKey.get(key)
+    const col = filterColumn(colByKey, key, data)
     if (vals.size === 0 || !col) continue
     result = result.filter((row) => {
       const rowValues = multiValues(getColumnValue(col, row), emptyLabel)
@@ -322,7 +334,7 @@ export function filterData<TRow extends object>(
   }
 
   for (const [key, range] of Object.entries(rangeFilters)) {
-    const col = colByKey.get(key)
+    const col = filterColumn(colByKey, key, data)
     if ((range.min === '' && range.max === '') || !col) continue
     // Bounds come from the range filter's native <input type="date">s, always ISO
     // `YYYY-MM-DD` — parsed with the default parser, not `col.parseDate`, since a column's
