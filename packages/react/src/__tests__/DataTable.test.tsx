@@ -3336,6 +3336,29 @@ describe('DataTable — filter values', () => {
     fireEvent.click(getByText('Filter'))
     expect(values(container)).toEqual(['N/A', 'RPG'])
   })
+
+  it('names the empty value of a single-value column in its chip and checklist, not an open bound', () => {
+    const cols: ColumnDef<Row>[] = [
+      { key: 'status', label: 'Status', value: (r) => [null, 'Finished', 'Abandoned'][r.id - 1] },
+      { key: 'rank', label: 'Rank', type: 'number', value: (r) => r.id },
+    ]
+    const { container } = render(
+      <DataTable
+        data={[1, 2, 3].map((id) => ({ id, name: `N${id}`, score: id }))}
+        columns={cols}
+        initialViewState={{
+          excludeFilters: { status: ['Finished', 'Abandoned'] },
+          rangeFilters: { rank: { min: '', max: '2' } },
+        }}
+      />,
+    )
+    const chips = [...container.querySelectorAll('.dt-chip-body')]
+    expect(chips.map((el) => el.textContent)).toEqual(['Status: (none)', 'Rank: ≤ 2'])
+    fireEvent.click(chips[0])
+    expect(values(container)).toEqual(['(none)', 'Abandoned', 'Finished'])
+    // The filter still holds the raw value: saved views and links keep working
+    expect(container.querySelector('[data-dd-value-row]')!.getAttribute('data-value')).toBe('')
+  })
 })
 
 describe('DataTable — group aggregates', () => {

@@ -863,15 +863,16 @@ export function filterValuesByCount(
 
 /**
  * A filter value (checklist value, chip value or range bound, all strings) shown through the
- * column's `format`, without a row; a number column's value goes back to a number first. The
- * empty-value placeholder and columns without `format` show as is.
+ * column's `format`, without a row; a number column's value goes back to a number first. An empty
+ * value shows as `emptyLabel`, and a column without `format` its values as is.
  */
 export function formatFilterValue<TRow extends object>(
   col: ColumnDefBase<TRow> | undefined,
   value: string,
   emptyLabel: string,
 ): string {
-  if (!col?.format || value === emptyLabel || value === '') return value
+  if (value === '' || value === emptyLabel) return emptyLabel
+  if (!col?.format) return value
   return col.format(col.type === 'number' ? Number(value) : value)
 }
 
@@ -1082,8 +1083,8 @@ export function rangeChipText<TRow extends object>(
   if (preset) return preset.label
   const min = formatFilterValue(col, rangeFilter.min, emptyLabel)
   const max = formatFilterValue(col, rangeFilter.max, emptyLabel)
-  if (min === '') return `≤ ${max}`
-  if (max === '') return `≥ ${min}`
+  if (rangeFilter.min === '') return `≤ ${max}`
+  if (rangeFilter.max === '') return `≥ ${min}`
   return `${min}–${max}`
 }
 

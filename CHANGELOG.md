@@ -21,6 +21,7 @@ This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.htm
 - **Grouping no longer empties the table**: the Group dropdown and the header menu don't offer to group by the only column still shown, which would have left the table with no column, unless it has `keepVisibleWhenGrouped`.
 - **Esc in the search box clears it**, as in the dropdowns' searches; on an empty box Esc is left to the page (e.g. to close a dialog).
 - **A filter on a missing column no longer empties the table**: a shared link or saved view filtering a column the table doesn't have (removed, or absent from this data set) is now ignored instead of hiding every row. The view keeps it, so it applies again once that column is back. A filter on a row field with no column definition still filters on that field's raw value.
+- **Filtering on an empty value names it**: a filter chip or checklist entry for rows with no value in a single-value column was blank ("Status: "); it now reads "(none)" (the `emptyValue` label), as for empty arrays. Saved views and links are unaffected. A column's `renderFilterLabel` still receives `''`.
 
 ## [0.23.0] - 2026-12-13
 
