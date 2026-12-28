@@ -702,4 +702,38 @@ describe('DataTable — filter values', () => {
     dispose()
     container.remove()
   })
+
+  it('names the empty value of a single-value column in its chip and checklist, not an open bound', () => {
+    const container = document.createElement('div')
+    document.body.appendChild(container)
+    const cols: ColumnDef<Row>[] = [
+      { key: 'status', label: 'Status', value: (r) => [null, 'Finished', 'Abandoned'][r.id - 1] },
+      { key: 'rank', label: 'Rank', type: 'number', value: (r) => r.id },
+    ]
+    const dispose = render(
+      () => (
+        <DataTable
+          data={[1, 2, 3].map((id) => ({ id, name: `N${id}` }))}
+          columns={cols}
+          initialViewState={{
+            excludeFilters: { status: ['Finished', 'Abandoned'] },
+            rangeFilters: { rank: { min: '', max: '2' } },
+          }}
+        />
+      ),
+      container,
+    )
+    const chips = [...container.querySelectorAll<HTMLButtonElement>('.dt-chip-body')]
+    expect(chips.map((el) => el.textContent)).toEqual(['Status: (none)', 'Rank: ≤ 2'])
+    chips[0].click()
+    expect(
+      [...container.querySelectorAll('.dt-filter-list .dt-dd-item .dt-flex1')].map(
+        (el) => el.textContent,
+      ),
+    ).toEqual(['(none)', 'Abandoned', 'Finished'])
+    // The filter still holds the raw value: saved views and links keep working
+    expect(container.querySelector('[data-dd-value-row]')!.getAttribute('data-value')).toBe('')
+    dispose()
+    container.remove()
+  })
 })

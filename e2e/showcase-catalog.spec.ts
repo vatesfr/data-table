@@ -103,7 +103,10 @@ test('showcase catalog: category chips and the Filter dropdown show the same cat
   await expect(chips.getByRole('button', { name: /^All/ })).toHaveAttribute('aria-pressed', 'false')
 
   await dt.getByRole('button', { name: 'Filter', exact: true }).click()
-  await page.locator('[data-filter-cols]').getByRole('button', { name: 'Category' }).click()
+  await page
+    .locator('[data-filter-cols]')
+    .getByRole('button', { name: 'Category', exact: true })
+    .click()
   const detail = page.locator('[data-filter-detail]')
   await expect(detail.getByRole('checkbox', { name: /Kitchen/ })).toBeChecked()
   await expect(detail.getByRole('checkbox', { name: /Audio/ })).not.toBeChecked()

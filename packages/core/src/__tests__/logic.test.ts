@@ -4313,9 +4313,13 @@ describe('formatFilterValue', () => {
     expect(formatFilterValue(salary, '90000', '(none)')).toBe('$90,000')
   })
 
-  it('leaves the empty placeholder, empty bounds and unformatted columns alone', () => {
+  it('names an empty value, whatever the column format', () => {
     expect(formatFilterValue(salary, '(none)', '(none)')).toBe('(none)')
-    expect(formatFilterValue(salary, '', '(none)')).toBe('')
+    expect(formatFilterValue(salary, '', '(none)')).toBe('(none)')
+    expect(formatFilterValue({ key: 'name', label: 'Name' }, '', '(none)')).toBe('(none)')
+  })
+
+  it('leaves the values of an unformatted column alone', () => {
     expect(formatFilterValue({ key: 'name', label: 'Name' }, 'Ada', '(none)')).toBe('Ada')
   })
 })

@@ -63,10 +63,7 @@ test('UC01.1-7 find rows in a list', async ({ page, section }) => {
   // 6. Flip the sort from its chip, remove the Skills filter from its ×
   await salarySort.click()
   await expect(bar.getByRole('button', { name: /^↓ Salary/ })).toBeVisible()
-  await bar
-    .locator('.dt-chip', { hasText: 'Skills' })
-    .getByRole('button', { name: 'Clear filter' })
-    .click()
+  await bar.getByRole('button', { name: 'Remove filter: Skills' }).click()
   expect(await names()).toHaveLength(3)
   const flipped = await salaries()
   expect(flipped).toEqual(flipped.toSorted((a, b) => b - a))

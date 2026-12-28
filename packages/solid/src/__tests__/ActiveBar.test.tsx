@@ -89,7 +89,7 @@ describe('ActiveBar — chip button labels', () => {
     dispose()
   })
 
-  it('include/exclude/range filter chips all reuse clearColumnFilter for their remove button', () => {
+  it("an include, exclude or range filter chip's remove button names its column", () => {
     const { container, table, dispose } = mount()
     table.filter.cycleValue('dept', 'Eng') // include
     table.filter.cycleValue('name', 'Bob') // include then exclude below
@@ -99,11 +99,9 @@ describe('ActiveBar — chip button labels', () => {
     const buttons = [
       ...container.querySelectorAll<HTMLButtonElement>('.dt-chip--filter .dt-chip-x'),
     ]
-    expect(buttons.length).toBeGreaterThanOrEqual(3)
-    for (const btn of buttons) {
-      expect(btn.title).toBe(table.labels().clearColumnFilter)
-      expect(btn.getAttribute('aria-label')).toBe(table.labels().clearColumnFilter)
-    }
+    const names = ['Remove filter: Dept', 'Remove filter: Name', 'Remove filter: Score']
+    expect(buttons.map((b) => b.title)).toEqual(names)
+    expect(buttons.map((b) => b.getAttribute('aria-label'))).toEqual(names)
     dispose()
   })
 })

@@ -31,7 +31,10 @@ test('showcase users: the "Invited" view shows in the Status checklist, which ca
   await expect(page.getByRole('heading', { name: 'Invited' })).toBeVisible()
 
   await dt.getByRole('button', { name: 'Filter', exact: true }).click()
-  await page.locator('[data-filter-cols]').getByRole('button', { name: 'Status' }).click()
+  await page
+    .locator('[data-filter-cols]')
+    .getByRole('button', { name: 'Status', exact: true })
+    .click()
   const detail = page.locator('[data-filter-detail]')
   await expect(detail.getByRole('checkbox', { name: /^Invited/ })).toBeChecked()
   await expect(detail.getByRole('checkbox', { name: /^Active/ })).not.toBeChecked()

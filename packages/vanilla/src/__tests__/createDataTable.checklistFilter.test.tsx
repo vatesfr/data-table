@@ -193,6 +193,42 @@ describe('createDataTable — checklist filter', () => {
     expect(container.querySelectorAll('tbody tr')).toHaveLength(2)
   })
 
+  it('names the empty value of a single-value column in its chip and checklist, not an open bound', () => {
+    const { container } = mount(
+      [{ status: null }, { status: 'Finished' }, { status: 'Abandoned' }].map((r, i) => ({
+        ...r,
+        rank: i + 1,
+      })),
+      [
+        { key: 'status', label: 'Status' },
+        { key: 'rank', label: 'Rank', type: 'number' },
+      ],
+      {
+        initialViewState: {
+          excludeFilters: { status: ['Finished', 'Abandoned'] },
+          rangeFilters: { rank: { min: '', max: '2' } },
+        },
+      },
+    )
+    const chips = [...container.querySelectorAll('.dt-chip-body')]
+    expect(chips.map((el) => el.textContent)).toEqual(['Status: (none)', 'Rank: ≤ 2'])
+    click(chips[0])
+    expect(filterValueLabels(container)).toEqual(['(none)', 'Abandoned', 'Finished'])
+    // The filter still holds the raw value: saved views and links keep working
+    expect(container.querySelector('[data-dd-value-row]')!.getAttribute('data-value')).toBe('')
+  })
+
+  it('names the column of every × that removes a filter', () => {
+    const { container } = mount(ROWS, COLS, {
+      initialViewState: { filters: { dept: ['Eng'] }, excludeFilters: { name: ['Bob'] } },
+    })
+    const names = (selector: string) =>
+      [...container.querySelectorAll(selector)].map((el) => el.getAttribute('aria-label'))
+    expect(names('.dt-chip-x')).toEqual(['Remove filter: Dept', 'Remove filter: Name'])
+    openFilterDropdown(container)
+    expect(names('.dt-filter-col-clear')).toEqual(['Remove filter: Dept', 'Remove filter: Name'])
+  })
+
   it('the Filter toolbar button has no clear-filters button until a filter is active', () => {
     const { container } = mount(ROWS, COLS)
     expect(container.querySelector('.dt-btn-clear')).toBeNull()
