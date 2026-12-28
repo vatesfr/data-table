@@ -202,8 +202,8 @@ export function FilterDropdown<TRow extends object>(props: FilterDropdownProps<T
           <button
             type="button"
             class="dt-filter-col-clear"
-            title={table.labels().clearColumnFilter}
-            aria-label={table.labels().clearColumnFilter}
+            title={table.labels().removeFilter(col.label)}
+            aria-label={table.labels().removeFilter(col.label)}
             onClick={(e) => {
               e.stopPropagation()
               // Clears every kind at once — this button means "drop this column's filter

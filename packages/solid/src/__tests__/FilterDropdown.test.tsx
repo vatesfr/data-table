@@ -70,7 +70,7 @@ describe('FilterDropdown — column selection', () => {
     dispose()
   })
 
-  it('shows a clear button for a column with an active filter', () => {
+  it('shows a clear button, named after its column, for a column with an active filter', () => {
     const { container, table, dispose } = mount()
     expect(
       [...container.querySelectorAll('.dt-filter-col-row')]
@@ -81,7 +81,11 @@ describe('FilterDropdown — column selection', () => {
     const row = [...container.querySelectorAll('.dt-filter-col-row')].find((r) =>
       r.textContent?.includes('Name'),
     )!
-    expect(row.querySelector('.dt-filter-col-clear')).not.toBeNull()
+    const clear = row.querySelector<HTMLButtonElement>('.dt-filter-col-clear')!
+    expect([clear.title, clear.getAttribute('aria-label')]).toEqual([
+      'Remove filter: Name',
+      'Remove filter: Name',
+    ])
     dispose()
   })
 

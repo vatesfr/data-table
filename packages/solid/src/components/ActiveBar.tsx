@@ -57,6 +57,9 @@ export function ActiveBar<TRow extends object>(props: ActiveBarProps<TRow>) {
     exclusionValues(table.data(), props.columns, exclusionKeys(), table.labels().emptyValue),
   )
 
+  // A filter's column may be missing: a row field without one is still filtered on
+  const colLabel = (key: string) => props.columns.find((c) => c.key === key)?.label ?? key
+
   return (
     <div class="dt-active-bar">
       {/* Group chips first, as in the Sort dropdown: grouping is the primary order */}
@@ -123,7 +126,7 @@ export function ActiveBar<TRow extends object>(props: ActiveBarProps<TRow>) {
           {([key, vals]) => (
             <span class="dt-chip dt-chip--filter">
               <button type="button" class="dt-chip-body" onClick={() => props.onOpenFilter(key)}>
-                {props.columns.find((c) => c.key === key)?.label ?? key}:{' '}
+                {colLabel(key)}:{' '}
                 {chipValues(
                   table,
                   props.columns.find((c) => c.key === key),
@@ -141,8 +144,8 @@ export function ActiveBar<TRow extends object>(props: ActiveBarProps<TRow>) {
               <button
                 type="button"
                 class="dt-chip-x"
-                title={table.labels().clearColumnFilter}
-                aria-label={table.labels().clearColumnFilter}
+                title={table.labels().removeFilter(colLabel(key))}
+                aria-label={table.labels().removeFilter(colLabel(key))}
                 onClick={(e) => {
                   focusChipNeighbor(e)
                   table.filter.clearColumn(key, 'include')
@@ -164,14 +167,14 @@ export function ActiveBar<TRow extends object>(props: ActiveBarProps<TRow>) {
                 classList={{ 'dt-chip--exclude': !chip().kept }}
               >
                 <button type="button" class="dt-chip-body" onClick={() => props.onOpenFilter(key)}>
-                  {col?.label ?? key}: {chip().kept ? '' : '≠ '}
+                  {colLabel(key)}: {chip().kept ? '' : '≠ '}
                   {chipValues(table, col, chip().values)}
                 </button>
                 <button
                   type="button"
                   class="dt-chip-x"
-                  title={table.labels().clearColumnFilter}
-                  aria-label={table.labels().clearColumnFilter}
+                  title={table.labels().removeFilter(colLabel(key))}
+                  aria-label={table.labels().removeFilter(colLabel(key))}
                   onClick={(e) => {
                     focusChipNeighbor(e)
                     table.filter.clearColumn(key, 'exclude')
@@ -191,7 +194,7 @@ export function ActiveBar<TRow extends object>(props: ActiveBarProps<TRow>) {
           {([key, rf]) => (
             <span class="dt-chip dt-chip--filter">
               <button type="button" class="dt-chip-body" onClick={() => props.onOpenFilter(key)}>
-                {props.columns.find((c) => c.key === key)?.label ?? key}:{' '}
+                {colLabel(key)}:{' '}
                 {rangeChipText(
                   props.columns.find((c) => c.key === key),
                   rf,
@@ -201,8 +204,8 @@ export function ActiveBar<TRow extends object>(props: ActiveBarProps<TRow>) {
               <button
                 type="button"
                 class="dt-chip-x"
-                title={table.labels().clearColumnFilter}
-                aria-label={table.labels().clearColumnFilter}
+                title={table.labels().removeFilter(colLabel(key))}
+                aria-label={table.labels().removeFilter(colLabel(key))}
                 onClick={(e) => {
                   focusChipNeighbor(e)
                   table.filter.clearColumn(key, 'range')

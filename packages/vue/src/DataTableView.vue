@@ -450,10 +450,10 @@ const exclusionChips = computed(() =>
   Object.entries(excludeFilters.value)
     .filter(([, vals]) => vals.size > 0)
     .map(([key, vals]) => {
-      const col = props.columns.find((c) => c.key === key)
       return {
         key,
-        label: col?.label,
+        // A filter's column may be missing: a row field without one is still filtered on
+        label: findCol(key)?.label ?? key,
         ...exclusionChip(vals, exclusionAllValues.value[key]),
       }
     }),
@@ -1486,8 +1486,8 @@ async function onFilterDropdownKeydown(event: KeyboardEvent): Promise<void> {
                     v-if="hasActiveColFilter(col)"
                     type="button"
                     class="dt-filter-col-clear"
-                    :title="L.clearColumnFilter"
-                    :aria-label="L.clearColumnFilter"
+                    :title="L.removeFilter(col.label)"
+                    :aria-label="L.removeFilter(col.label)"
                     @click.stop="clearColumnFilter(col.key)"
                   >
                     ×
@@ -1552,8 +1552,8 @@ async function onFilterDropdownKeydown(event: KeyboardEvent): Promise<void> {
                       v-if="hasActiveColFilter(col)"
                       type="button"
                       class="dt-filter-col-clear"
-                      :title="L.clearColumnFilter"
-                      :aria-label="L.clearColumnFilter"
+                      :title="L.removeFilter(col.label)"
+                      :aria-label="L.removeFilter(col.label)"
                       @click.stop="clearColumnFilter(col.key)"
                     >
                       ×
@@ -1649,7 +1649,7 @@ async function onFilterDropdownKeydown(event: KeyboardEvent): Promise<void> {
         <template v-for="[key, vals] in Object.entries(filters)" :key="key">
           <span v-if="vals.size > 0" class="dt-chip dt-chip--filter">
             <button type="button" class="dt-chip-body" @click="onOpenFilterCol(key)">
-              {{ columns.find((c) => c.key === key)?.label }}:
+              {{ findCol(key)?.label ?? key }}:
               {{
                 summarizeFilterValues(
                   vals,
@@ -1662,8 +1662,8 @@ async function onFilterDropdownKeydown(event: KeyboardEvent): Promise<void> {
             <button
               type="button"
               class="dt-chip-x"
-              :title="L.clearColumnFilter"
-              :aria-label="L.clearColumnFilter"
+              :title="L.removeFilter(findCol(key)?.label ?? key)"
+              :aria-label="L.removeFilter(findCol(key)?.label ?? key)"
               @click="(focusChipNeighbor($event), clearColumnFilter(key, 'include'))"
             >
               ×
@@ -1688,8 +1688,8 @@ async function onFilterDropdownKeydown(event: KeyboardEvent): Promise<void> {
             <button
               type="button"
               class="dt-chip-x"
-              :title="L.clearColumnFilter"
-              :aria-label="L.clearColumnFilter"
+              :title="L.removeFilter(chip.label)"
+              :aria-label="L.removeFilter(chip.label)"
               @click="(focusChipNeighbor($event), clearColumnFilter(chip.key, 'exclude'))"
             >
               ×
@@ -1702,14 +1702,14 @@ async function onFilterDropdownKeydown(event: KeyboardEvent): Promise<void> {
         <template v-for="[key, rf] in Object.entries(rangeFilters)" :key="`range-${key}`">
           <span v-if="rf.min !== '' || rf.max !== ''" class="dt-chip dt-chip--filter">
             <button type="button" class="dt-chip-body" @click="onOpenFilterCol(key)">
-              {{ columns.find((c) => c.key === key)?.label }}:
+              {{ findCol(key)?.label ?? key }}:
               {{ rangeChipText(findCol(key), rf, L.emptyValue) }}
             </button>
             <button
               type="button"
               class="dt-chip-x"
-              :title="L.clearColumnFilter"
-              :aria-label="L.clearColumnFilter"
+              :title="L.removeFilter(findCol(key)?.label ?? key)"
+              :aria-label="L.removeFilter(findCol(key)?.label ?? key)"
               @click="(focusChipNeighbor($event), clearColumnFilter(key, 'range'))"
             >
               ×

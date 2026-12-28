@@ -3359,6 +3359,38 @@ describe('DataTable — filter values', () => {
     // The filter still holds the raw value: saved views and links keep working
     expect(container.querySelector('[data-dd-value-row]')!.getAttribute('data-value')).toBe('')
   })
+
+  it('names the column of every × that removes a filter, or its key without a column', () => {
+    const cols: ColumnDef<Row>[] = [
+      { key: 'name', label: 'Name' },
+      { key: 'score', label: 'Score', type: 'number' },
+    ]
+    const { container } = render(
+      <DataTable
+        data={[1, 2, 3].map((id) => ({ id, name: `N${id}`, score: id }))}
+        columns={cols}
+        initialViewState={{
+          filters: { id: ['1'] },
+          excludeFilters: { name: ['N3'] },
+          rangeFilters: { score: { min: '', max: '2' } },
+        }}
+      />,
+    )
+    const names = (selector: string) =>
+      [...container.querySelectorAll<HTMLElement>(selector)].map((el) => {
+        expect(el.title).toBe(el.getAttribute('aria-label'))
+        return el.title
+      })
+    const chips = [...container.querySelectorAll('.dt-chip-body')]
+    expect(chips.map((el) => el.textContent)).toEqual(['id: 1', 'Name: ≠ N3', 'Score: ≤ 2'])
+    expect(names('.dt-chip-x')).toEqual([
+      'Remove filter: id',
+      'Remove filter: Name',
+      'Remove filter: Score',
+    ])
+    fireEvent.click(chips[1])
+    expect(names('.dt-filter-col-clear')).toEqual(['Remove filter: Name', 'Remove filter: Score'])
+  })
 })
 
 describe('DataTable — group aggregates', () => {

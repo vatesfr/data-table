@@ -200,8 +200,11 @@ export interface DataTableLabels {
   min: string
   max: string
   clearFilters: string
-  /** Title/aria-label for the Filter dropdown's left-pane per-column clear button (replaces the plain active-filter dot) */
+  /** Header menu item clearing its column's filter */
   clearColumnFilter: string
+  /** Title/aria-label of a "×" removing one column's filter (active-bar chip, Filter dropdown
+   * rows), from the column's label */
+  removeFilter: (column: string) => string
   /** Filter checklist's any/all toggle button text + title while in "any" (union, default) mode */
   filterMatchAny: string
   /** Filter checklist's any/all toggle button text + title while in "all" (intersection) mode */

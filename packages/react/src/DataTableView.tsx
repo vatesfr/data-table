@@ -663,8 +663,8 @@ export function DataTableView<TRow extends object>({
           <button
             type="button"
             className="dt-filter-col-clear"
-            title={L.clearColumnFilter}
-            aria-label={L.clearColumnFilter}
+            title={L.removeFilter(col.label)}
+            aria-label={L.removeFilter(col.label)}
             onClick={(e) => {
               e.stopPropagation()
               // Clears every kind at once — this button means "drop this column's filter
@@ -809,6 +809,8 @@ export function DataTableView<TRow extends object>({
         ×
       </button>
     )
+  // A filter's column may be missing: a row field without one is still filtered on
+  const colLabel = (key: string) => columns.find((c) => c.key === key)?.label ?? key
   const chipX = (label: string, onClick: () => void) => (
     <button
       type="button"
@@ -1423,7 +1425,7 @@ export function DataTableView<TRow extends object>({
                     before focus even lands on the button — both state updates are batched into
                     the same commit. */}
                 <button type="button" className="dt-chip-body" onClick={openFilterColumn(key)}>
-                  {columns.find((c) => c.key === key)?.label}:{' '}
+                  {colLabel(key)}:{' '}
                   {summarizeFilterValues(
                     vals,
                     L.moreValues,
@@ -1443,7 +1445,7 @@ export function DataTableView<TRow extends object>({
                     ),
                   )}
                 </button>
-                {chipX(L.clearColumnFilter, () => clearColumnFilter(key, 'include'))}
+                {chipX(L.removeFilter(colLabel(key)), () => clearColumnFilter(key, 'include'))}
               </span>
             ))}
         {activeFilterCount > 0 &&
@@ -1464,12 +1466,12 @@ export function DataTableView<TRow extends object>({
                   className={`dt-chip dt-chip--filter${chip.kept ? '' : ' dt-chip--exclude'}`}
                 >
                   <button type="button" className="dt-chip-body" onClick={openFilterColumn(key)}>
-                    {col?.label}: {chip.kept ? '' : '≠ '}
+                    {colLabel(key)}: {chip.kept ? '' : '≠ '}
                     {summarizeFilterValues(chip.values, L.moreValues, (v) =>
                       formatFilterValue(col, v, L.emptyValue),
                     )}
                   </button>
-                  {chipX(L.clearColumnFilter, () => clearColumnFilter(key, 'exclude'))}
+                  {chipX(L.removeFilter(colLabel(key)), () => clearColumnFilter(key, 'exclude'))}
                 </span>
               )
             })}
@@ -1482,14 +1484,14 @@ export function DataTableView<TRow extends object>({
             .map(([key, rf]) => (
               <span key={`range-${key}`} className="dt-chip dt-chip--filter">
                 <button type="button" className="dt-chip-body" onClick={openFilterColumn(key)}>
-                  {columns.find((c) => c.key === key)?.label}:{' '}
+                  {colLabel(key)}:{' '}
                   {rangeChipText(
                     columns.find((c) => c.key === key),
                     rf,
                     L.emptyValue,
                   )}
                 </button>
-                {chipX(L.clearColumnFilter, () => clearColumnFilter(key, 'range'))}
+                {chipX(L.removeFilter(colLabel(key)), () => clearColumnFilter(key, 'range'))}
               </span>
             ))}
         {selectedOnly && (

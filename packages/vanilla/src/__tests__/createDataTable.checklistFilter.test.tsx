@@ -218,6 +218,17 @@ describe('createDataTable — checklist filter', () => {
     expect(container.querySelector('[data-dd-value-row]')!.getAttribute('data-value')).toBe('')
   })
 
+  it('names the column of every × that removes a filter', () => {
+    const { container } = mount(ROWS, COLS, {
+      initialViewState: { filters: { dept: ['Eng'] }, excludeFilters: { name: ['Bob'] } },
+    })
+    const names = (selector: string) =>
+      [...container.querySelectorAll(selector)].map((el) => el.getAttribute('aria-label'))
+    expect(names('.dt-chip-x')).toEqual(['Remove filter: Dept', 'Remove filter: Name'])
+    openFilterDropdown(container)
+    expect(names('.dt-filter-col-clear')).toEqual(['Remove filter: Dept', 'Remove filter: Name'])
+  })
+
   it('the Filter toolbar button has no clear-filters button until a filter is active', () => {
     const { container } = mount(ROWS, COLS)
     expect(container.querySelector('.dt-btn-clear')).toBeNull()
